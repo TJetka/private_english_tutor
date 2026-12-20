@@ -1,6 +1,6 @@
 # A lesson the learner can start alone
 
-**Approved lesson design · 20 December 2026**
+**Recap and matching draft for parent review · 20 December 2026**
 The child chooses a topic, tries it and can move on. The parent can read one line about the result whenever useful. The app does not require the parent to schedule practice.
 
 ## Why change the pilot?
@@ -25,13 +25,15 @@ Short, illustrated instructions fit the [Council of Europe's A1 descriptors](htt
 
 ## Pacing
 
-The previous eight-question lesson reportedly took four to five minutes. The expanded lessons aim for about ten minutes. The estimate allows two minutes to hear words and use them in examples, two for the dialogue and grammar examples, five for questions and corrections, and one for the final spoken task. There is no countdown or minimum wait. The learner can skip familiar word cards.
+The previous eight-question lesson reportedly took four to five minutes. The aim is still about ten minutes. The two vocabulary activities add time, especially when a learner retries a word. Check the first few completions before changing the length again. There is no countdown or minimum wait.
 
-- **Start lesson** opens the selected topic. Each of **Words**, **Useful phrases** and **Grammar** introduces a pattern, then asks two questions about it. In lesson 9 the learner hears *Mia has a cat*, sees where *has* changes in *Does Mia have a cat?*, then asks about Jo’s dog.
-- **Quick review** adds at most two earlier questions after the six guided tasks. One can sample a prerequisite from the preceding lesson when jumping ahead. The other requires earlier work due for review. Mistakes and assisted answers get priority. Eight mixed tasks follow, for 14–16 scored items in all.
-- **Quick challenge** goes straight to the last three tasks. The log shows it separately. The learner chooses when to try the full lesson or move on.
-- **Continue** restores the round in this browser, down to the word card, hint or retry. **End this round** leaves earlier attempts in the log.
-- **Say it out loud** changes the situation. **Finish lesson** records completion. Speech is ungraded and never recorded. The result estimates practice time using visible activity, counting at most 90 seconds between interactions. A lesson completed before this change has no estimate.
+- **Quick recap** opens a full lesson using the earlier word banks even when the learner jumps ahead. Lessons 2–4 sample three words, lesson 5 samples four, and lessons 6–12 sample five. Each round visits distinct earlier lessons before drawing a second word from any of them. Lesson 6 therefore covers all five earlier topics. The first lesson has no earlier material.
+- Each question shows the source lesson and an English word or phrase. The learner picks one of three Polish meanings from that lesson. An incorrect choice or **Hint** brings up an example in both languages. The learner can retry. Starting a fresh round draws a new sample. Individual words may come up again.
+- **Words**, **Useful phrases** and **Grammar** teach the selected topic, with two questions each. In lesson 9 the learner hears *Mia has a cat*, sees where *has* changes in *Does Mia have a cat?*, then asks about Jo’s dog. Eight mixed tasks bring the score to 14 items.
+- **Say it out loud** changes the situation. Speech is ungraded and never recorded.
+- **Word match** puts all four or six words from the selected lesson on one board. Drag or select the two translations in either order. A successful match locks the pair together, while a mistake shows an example and leaves the words available for another try. **Finish lesson** becomes available when every pair is matched.
+- **Continue** keeps the chosen recap, current question, word card, hint, retry or partial board in this browser. Rounds started with the previous version finish using their original questions and scoring. **Quick challenge** still goes straight to the last three questions and has its own log entry.
+- The recap and matching are practice. They count toward estimated practice time and completion, but leave the 14-question score unchanged. Each visit to the app counts at most 90 seconds between visible interactions. The parent bookmark receives the same summary fields as before.
 
 Try two full lessons at the learner’s chosen stage and check the recorded times. If he consistently finishes early, watch which examples he skips and whether he can answer the final prompt without opening **Example**. That is more useful for choosing the next task than a speed target alone.
 
@@ -53,8 +55,9 @@ The optional [parent bookmark](parent-log.md) shows only the latest full result 
 
 ## Review checks
 
-- Confirm **lesson 9** on a fresh profile starts with pets, including when accessed directly. Open **Challenge** on another lesson and check it has three questions.
+- Open **lesson 6** on a fresh profile. Confirm the five recap questions cover lessons 1–5, followed by the family word cards. Open **Quick challenge** on another lesson and check it has three questions.
 - Miss a question, reload and continue. Correct it on the retry. Check the log shows one assisted item. Use **Po polsku** on another question without opening **Hint** and confirm an otherwise correct answer stays independent.
+- Match two pairs, leave and return. Confirm both pairs are still together. Try a wrong pair, read the example and retry. Check that the lesson is counted only after finishing.
 - Switch nicknames, then switch back. Inspect **Share** for only the selected round. No message needs to be sent.
 - In two isolated browser profiles, create a bookmark, finish offline, reconnect and check the update. Verify that a challenge does not change the count and that revocation preserves all local history.
 - On the actual Android phone, check the English voice and volume. The browser walkthrough used an emulated 320 px phone without speech and an 820 px tablet with a test speech adapter. It exercised mistakes, resuming, sharing previews, two profiles and a challenge on both. All 12 full lessons were completed in the tablet walkthrough. These checks do not test physical audio or measure a child's learning.

@@ -1,10 +1,10 @@
 # Twelve lessons to choose from
 
-**Approved for publication · 20 December 2026**
+**Approved lesson content with recap and matching changes awaiting review · 20 December 2026**
 
 If introductions are easy, open **9 · Whose pet?** and let the learner choose **Start** or **Challenge**. If the question *Does Mia have a dog?* is already comfortable, try the clues in lessons 10–12. The numbers describe a teaching order. They do not measure ability.
 
-Allow about ten minutes. Start with word cards and examples, try a dialogue with the Polish hidden, then compare the highlighted grammar patterns. Each part leads into two questions. Eight mixed tasks bring the total to 14, plus up to two earlier questions. **Challenge** uses the last three tasks. End by trying the spoken prompt before opening **Example**. The optional checks below use a slightly different situation and can be done without the app. No parent entry is required.
+Allow about ten minutes. From lesson 2 onward, begin with three to five words drawn from earlier lessons. Then try the word cards, dialogue and highlighted grammar examples. Each part leads into two questions. Eight mixed tasks bring the total to 14 scored questions. Try the spoken prompt before opening **Example**, then match all the lesson’s words to their Polish meanings on a single board. The opening recap and final matching are ungraded. **Quick challenge** uses just the last three scored questions. The optional checks below use a slightly different situation and can be done without the app. No parent entry is required.
 
 ## 1–4 · Talk and play
 

@@ -4,7 +4,7 @@
 
 1. Run `node scripts/serve.mjs` and open [English Club](http://127.0.0.1:8180/).
 2. Open **Logbook → Dziennik dla rodzica**. Pick a player or enter a nickname. Choose **Utwórz prywatny link → Otwórz w nowej karcie**.
-3. In the first tab, finish a lesson, including **Finish lesson** after the spoken prompt. Switch back to the parent tab or tap **Odśwież**. The latest result appears at the top. A three-question challenge leaves the count unchanged.
+3. In the first tab, complete a lesson. After the spoken prompt, match all pairs and choose **Finish lesson**. Switch back to the parent tab or tap **Odśwież**. The latest result appears at the top. A three-question challenge leaves the count unchanged.
 4. Choose **Wyłącz link** on the learner’s device to revoke the bookmark. The learner keeps the history.
 
 The local preview works on this computer only. The server keeps preview summaries in memory. Restarting it invalidates every preview link. If an old link is still displayed, turn it off and create another. Local progress stays in the learner’s browser. A static copy served elsewhere has no preview service.
