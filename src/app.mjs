@@ -1,13 +1,18 @@
 import {
   APP_VERSION,
   COURSE_ID,
-  localDay,
-  progress,
+  activities,
   buildSession,
-  weeklyReport,
+  localDay,
+  logbook,
   normalize,
+  progress,
+  resultMessage,
+  resumePosition,
+  shuffled,
   validateCourse,
-  eligibleItems,
+  weekFor,
+  weeklyReport,
 } from "./engine.mjs";
 import {
   openDatabase,
@@ -15,8 +20,10 @@ import {
   validateBackup,
   validateSyncUrl,
 } from "./persistence.mjs";
+import { art, icon } from "./art.mjs";
 
 const app = document.getElementById("app");
+const el = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -28,495 +35,676 @@ const esc = (value) =>
 const uid = () => crypto.randomUUID();
 const newKey = () =>
   Array.from(
-    crypto.getRandomValues(new Uint8Array(16)),
-    (b) => "abcdefghijkmnopqrstuvwxyz23456789"[b % 32],
+    crypto.getRandomValues(new Uint8Array(24)),
+    (b) => "abcdefghijkmnopqrstuvwxyz2345678"[b % 32],
   ).join("");
-let skillNames = {};
-let store,
-  course,
+const validKey = (value) => /^[a-z2-9]{12,32}$/.test(value);
+let course,
+  store,
   config,
   key,
   events = {},
+  round,
   pending = [],
-  screen = "home",
-  round = null,
-  notice = "",
   syncBusy = false,
-  syncAgain = false,
   syncError = "",
-  syncAt = null,
-  syncTimer;
-let channel;
-const stats = () => progress(events);
-const activeWeek = () =>
-  course.weeks.find((w) => w.id === stats().plan.week) || course.weeks[0];
-const sub = (text) =>
-  String(text ?? "").replaceAll("{{name}}", stats().name || "Alex");
-const on = (id, handler) => {
-  const el = document.getElementById(id);
-  if (el) el.onclick = handler;
-};
-const speechAvailable = () =>
-  Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
-const statusText = () =>
+  screen;
+const name = () => progress(events).name;
+const number = (u) => course.units.indexOf(u) + 1;
+const findUnit = (id) => course.units.find((u) => u.id === id);
+const pad = (n) => String(n).padStart(2, "0");
+const label = (u) => `Lesson ${number(u)} · ${u.lesson.title}`;
+const badge = (u) =>
+  `<span class="art tint-${number(u) % 4}">${art(u.id)}</span>`;
+const playerKeys = () =>
+  JSON.parse(localStorage.getItem("club-players") || "[]").filter(validKey);
+const remember = () =>
+  localStorage.setItem(
+    "club-players",
+    JSON.stringify([...new Set([...playerKeys(), key])]),
+  );
+const inReview = () => config.releaseStatus === "parent-review-required";
+const syncUrl = () =>
+  inReview() ? "" : (localStorage.getItem("pilot-sync-url") ?? config.syncUrl);
+const status = () =>
   syncError
-    ? `Zapis na urządzeniu; ${syncError}`
-    : syncBusy
-      ? "Łączenie…"
-      : syncUrl()
-        ? pending.length
-          ? `Do wysłania: ${pending.length}`
-          : syncAt
-            ? `Potwierdzono wysłanie · ${syncAt}`
-            : "Zapis na urządzeniu; chmura jeszcze niesprawdzona"
-        : "Zapis na tym urządzeniu · zachowuj kopię postępu";
-function syncUrl() {
-  return localStorage.getItem("pilot-sync-url") ?? config?.syncUrl ?? "";
+    ? "Nie udało się połączyć. Wyniki są zapisane tutaj."
+    : !syncUrl()
+      ? "Wyniki są tylko w tej przeglądarce."
+      : pending.length
+        ? "Czekam na wysłanie wyników."
+        : "Synchronizacja włączona.";
+function message(text) {
+  if (el("message")) el("message").textContent = text;
+}
+function guard(fn) {
+  return async (e) => {
+    try {
+      await fn(e);
+    } catch {
+      message(
+        "Nie udało się zapisać zmiany. Sprawdź wolne miejsce i spróbuj jeszcze raz.",
+      );
+    }
+  };
+}
+function on(id, fn) {
+  if (el(id)) el(id).onclick = guard(fn);
 }
 async function refresh() {
   ({ events, pending } = await store.load(key));
 }
-function event(type, fields = {}) {
-  return {
-    id: uid(),
-    type,
-    courseId: COURSE_ID,
-    courseVersion: course.version,
-    appVersion: APP_VERSION,
-    at: new Date().toISOString(),
-    day: localDay(),
-    ...fields,
-  };
-}
-async function record(type, fields = {}) {
-  await store.add(key, [event(type, fields)]);
+async function record(type, fields) {
+  await store.add(key, [
+    {
+      id: uid(),
+      type,
+      courseId: COURSE_ID,
+      courseVersion: course.version,
+      appVersion: APP_VERSION,
+      at: new Date().toISOString(),
+      day: localDay(),
+      ...fields,
+    },
+  ]);
   await refresh();
-  channel?.postMessage({ profile: key });
-}
-function showError(error) {
-  notice = error.message || "Nie udało się wykonać operacji.";
-  if (!round) render();
-  else document.getElementById("message").textContent = notice;
-}
-function guard(action) {
-  return async () => {
-    try {
-      await action();
-    } catch (error) {
-      showError(error);
-    }
-  };
-}
-function download(filename, value) {
-  const blob = new Blob([JSON.stringify(value, null, 2)], {
-      type: "application/json",
-    }),
-    url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function speak(text) {
-  if (!speechAvailable()) {
-    notice =
-      "Brak syntezy mowy. Użyj ćwiczenia ze znaczeniem i sprawdź głos angielski w telefonie.";
-    return;
-  }
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(sub(text));
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
-  const voices = speechSynthesis.getVoices();
-  utterance.voice =
-    voices.find((v) => v.lang === "en-US") ||
-    voices.find((v) => v.lang.startsWith("en")) ||
-    null;
-  utterance.onerror = () => {
-    const target = document.getElementById("message");
-    if (target)
-      target.textContent =
-        "Dźwięk niedostępny. Sprawdź głośność lub wybierz ćwiczenie ze znaczeniem.";
-  };
-  speechSynthesis.speak(utterance);
 }
 async function synchronise() {
-  if (!syncUrl()) return;
-  if (syncBusy) {
-    syncAgain = true;
-    return;
-  }
+  if (!store || !config || !syncUrl() || syncBusy) return;
   syncBusy = true;
-  syncError = "";
   try {
     await syncProfile(store, key, syncUrl());
-    syncAt = new Date().toLocaleTimeString("pl-PL", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
     await refresh();
-  } catch (error) {
-    syncError = error.message;
+    syncError = "";
+    if (screen === "home") home();
+    if (screen === "log") showLog();
+  } catch {
+    syncError = "offline";
   } finally {
     syncBusy = false;
-    if (!round && screen === "home") render();
-    if (syncAgain && !syncError) {
-      syncAgain = false;
-      scheduleSync();
-    }
+    if (el("status")) el("status").textContent = status();
   }
 }
-function scheduleSync() {
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(synchronise, 1000);
-}
-function banner() {
-  return `<p id="message" class="note" role="status">${esc(notice)}</p>`;
-}
-function board(message = "ENGLISH · PILOT") {
-  const p = stats();
-  return `<header class="board"><div class="board-row"><div class="cell"><span class="cell-k">Punkty</span><span class="cell-v">${p.xp}</span></div><div class="cell"><span class="cell-k">Etap</span><span class="cell-v">${activeWeek().id}/${course.weeks.length}</span></div><div class="cell"><span class="cell-k">Dni nauki</span><span class="cell-v">${p.dates.length}</span></div></div><div class="board-msg">${esc(message)}</div></header>`;
-}
-function render() {
-  if (!course || round || screen === "result") return;
-  screen === "parent" ? parentScreen() : stats().name ? home() : nameScreen();
-}
-function nameScreen() {
-  app.innerHTML =
-    board() +
-    `<div class="hero"><span class="eyebrow">Cztery tygodnie razem</span><h1>Jak masz na imię?</h1><p>Piłka, klocki i liczby. Zaczynamy od poznania drużyny.</p></div><label for="name">Imię lub pseudonim</label><input class="typed" id="name" maxlength="30" autocomplete="given-name"><button class="cta" id="save-name">Zaczynamy</button>${banner()}`;
-  on(
-    "save-name",
-    guard(async () => {
-      const name = document.getElementById("name").value.trim();
-      if (!name) throw new Error("Wpisz imię lub pseudonim.");
-      await record("profile", { name });
-      home();
-      scheduleSync();
-    }),
+function download(filename, data) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const canSpeak = () =>
+  Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+function speak(text) {
+  const fail = () => {
+    message("Nie słychać głosu? Sprawdź głośność albo przeczytaj tekst.");
+    if (el("read") && !el("read").hidden) el("read").click();
+  };
+  if (!canSpeak()) return fail();
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  const activeTranscript = el("transcript");
+  voice.lang = "en-US";
+  voice.rate = 0.86;
+  voice.onerror = (e) => {
+    if (
+      activeTranscript === el("transcript") &&
+      !["canceled", "interrupted"].includes(e.error)
+    )
+      fail();
+  };
+  speechSynthesis.speak(voice);
+}
+// Answer feedback is inserted after the initial render.
+app.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-say]");
+  if (button) speak(button.dataset.say);
+});
+function display(view, html) {
+  window.speechSynthesis?.cancel();
+  screen = view;
+  const inTask = view === "task";
+  app.innerHTML = `
+    <header>
+      ${
+        inTask
+          ? `<strong>${esc(round.unit.lesson.title)}</strong><button class="link" id="exit">${icon("exit")} Save &amp; exit</button>`
+          : `<button id="logo" aria-label="English Club · Lessons"><span class="mark">e<span>!</span></span>English Club</button>
+       <nav><button id="log">${icon("book")} Logbook</button>
+       <button id="profile" aria-label="Player · ${esc(name() || "Choose a nickname")}" title="${esc(name() || "Player")}">${name() ? esc(Array.from(name())[0].toUpperCase()) : icon("person")}</button></nav>`
+      }
+    </header>
+    <div id="message" lang="pl" role="status"></div>
+    <section class="${view === "home" ? "wide" : "narrow"}">${html}</section>`;
+  on("logo", home);
+  on("lessons", home);
+  on("profile", () => players());
+  on("log", showLog);
+  document.querySelectorAll("[data-pl]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const help = el(b.dataset.pl);
+        help.hidden = !help.hidden;
+        b.setAttribute("aria-expanded", String(!help.hidden));
+      }),
+  );
+  const title = app.querySelector("h1");
+  if (title) {
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+}
+const back = `<button class="link back" id="lessons">${icon("back")} Lessons</button>`;
+const help = (id = "polish") =>
+  `<button class="link translate" lang="pl" data-pl="${id}" aria-controls="${id}" aria-expanded="false">Po polsku</button>`;
+const listen = (text, caption = "Listen") =>
+  `<button class="audio" data-say="${esc(text)}" aria-label="Listen · ${esc(text)}">${icon("sound")}${esc(caption)}</button>`;
+const checkpoint = (u) => `club-round:${key}:${u.id}`;
+
+// A checkpoint only refers to known activities. The answers in IndexedDB
+// decide what is still open, even if the last page closed during feedback.
+function saved(u) {
+  try {
+    const draft = JSON.parse(localStorage.getItem(checkpoint(u)));
+    if (
+      !draft ||
+      draft.version !== course.version ||
+      !Array.isArray(draft.ids) ||
+      !/^[a-zA-Z0-9_-]{8,100}$/.test(draft.id) ||
+      Object.values(events).some(
+        (e) => e.sessionId === draft.id && e.type === "session" && e.completed,
+      )
+    )
+      return;
+    const pool = course.units.slice(0, number(u)).flatMap(activities);
+    const list = draft.ids.map((id) => pool.find((i) => i.id === id));
+    if (!list.length || list.some((i) => !i)) return;
+    return { ...draft, list, unit: u };
+  } catch {
+    return;
+  }
 }
 function home() {
-  screen = "home";
-  const p = stats(),
-    w = activeWeek();
-  const dayIndex = Math.min(
-    4,
-    new Set(
-      Object.values(events)
-        .filter((e) => e.type === "session" && e.completed && e.week === w.id)
-        .map((e) => e.day),
-    ).size,
+  round = null;
+  const rows = logbook(events);
+  const recent = course.units
+    .map(saved)
+    .filter(Boolean)
+    .sort((a, b) => b.updated - a.updated)[0];
+  const last = rows.find((r) => r.completed && findUnit(r.unitId));
+  const banner = recent
+    ? `<button class="resume" id="continue">${icon("again")} Continue · ${esc(recent.unit.lesson.title)} ${icon("next")}</button>`
+    : last
+      ? `<button class="resume" id="last">${icon("check")} Last · ${esc(findUnit(last.unitId).lesson.title)} ${icon("next")}</button>`
+      : "";
+  display(
+    "home",
+    `
+    <div class="hero"><div>
+    <div class="kicker">${esc(name() ? `Hi, ${name()}!` : "English practice")}</div>
+    <h1>Pick a lesson</h1>
+    <p>Start anywhere. Take your time.</p>
+    ${help()}</div>
+    <div class="field" aria-hidden="true"><div class="pitch"></div>${art("u01")}<b>✦</b><i>✦</i></div></div>
+    <p lang="pl" class="explain" id="polish" hidden>Wybierz dowolną lekcję. Jeśli znasz już temat, wybierz „Challenge” i spróbuj trzech trudniejszych zadań.</p>
+    ${banner}
+    <div class="filters" aria-label="Lessons">
+      <button aria-pressed="true" data-group="0">All</button>
+      ${[1, 5, 9].map((n) => `<button aria-pressed="false" data-group="${n}">${n}–${n + 3}</button>`).join("")}
+    </div>
+    <div class="grid">${course.units
+      .map((u, i) => {
+        const done =
+          rows.find((r) => r.unitId === u.id && r.completed && !r.challenge) ??
+          rows.find((r) => r.unitId === u.id && r.completed);
+        return `<button class="tile" id="${u.id}">${badge(u)}
+       <span class="tile-body"><small>${pad(i + 1)}${saved(u) ? " · Continue" : done ? (done.challenge ? " · Challenge ✓" : " · Done ✓") : ""}</small>
+       <strong>${esc(u.lesson.title)}</strong><span>${esc(u.lesson.model[0].en)}</span></span>
+       ${icon("next")}</button>`;
+      })
+      .join("")}</div>
+    <footer><button class="link" id="settings" lang="pl">Ustawienia i kopie</button></footer>`,
   );
-  const items = eligibleItems(course, w.id),
-    known = items.filter((i) => p.items[i.id]?.box >= 3).length;
-  app.innerHTML =
-    board() +
-    `<div class="hero"><span class="eyebrow">${esc(p.name)} · Tydzień pilota ${w.id}</span><h1>${esc(w.title)}</h1><p>${esc(w.daily[dayIndex])}</p></div>
-    <button class="cta" id="start">Zacznij trening<span class="cta-sub">Krótka runda · twoje tempo</span></button>
-    <div class="card"><h3>Dzisiejsza misja</h3><p>${esc(w.offlineMission)}</p></div>
-    <div class="card"><h3>Powiedz na głos</h3>${w.speaking.map((s, i) => `<button class="ghost" id="speak-${i}">${esc(sub(s))} 🔊</button>`).join("")}<p class="note">Powiedz po swojemu. Rodzic pomoże sprawdzić odpowiedź.</p></div>
-    <div class="card"><h3>Wraca coraz łatwiej: ${known} / ${items.length}</h3><p>Liczymy odpowiedzi bez podpowiedzi, po przerwie. Powtórka tego samego dnia jest treningiem.</p></div>
-    <p class="note">${esc(statusText())}</p>${banner()}<div class="foot"><button id="parent">Panel rodzica</button></div>`;
-  on("start", guard(start));
-  on("parent", () => {
-    screen = "parent";
-    parentScreen();
-  });
-  w.speaking.forEach((s, i) => on(`speak-${i}`, () => speak(s)));
+  course.units.forEach((u) => on(u.id, () => lesson(u)));
+  on("continue", () => resume(recent));
+  on("last", () => showLog());
+  on("settings", settings);
+  const groups = app.querySelectorAll("[data-group]");
+  groups.forEach(
+    (b) =>
+      (b.onclick = () => {
+        groups.forEach((other) =>
+          other.setAttribute("aria-pressed", String(other === b)),
+        );
+        const from = Number(b.dataset.group);
+        course.units.forEach(
+          (u, i) =>
+            (el(u.id).hidden = !!from && (i + 1 < from || i + 1 >= from + 4)),
+        );
+      }),
+  );
 }
-async function start() {
-  await refresh();
-  const list = buildSession(
-    course,
-    events,
-    localDay(),
-    Math.random,
-    speechAvailable(),
+function lesson(u) {
+  const l = u.lesson,
+    draft = saved(u);
+  display(
+    "lesson",
+    `${back}
+    <div class="topic tint-${number(u) % 4}"><div><div class="kicker">Lesson ${pad(number(u))}</div>
+      <h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${badge(u)}</div>
+    <div class="line"><h2>Listen and say</h2>${help()}</div>
+    <div class="model">${l.model.map((m, i) => `<button class="line-say" data-say="${esc(m.en)}"><span class="speaker side-${i % 2}">${icon("sound")}</span>${esc(m.en)}</button>`).join("")}</div>
+    <div id="polish" class="explain" lang="pl" hidden><strong>${esc(l.goalPl)}</strong>${l.model.map((m) => `<p>${esc(m.pl)}</p>`).join("")}
+     Naciśnij zdanie, żeby je usłyszeć. „Start” to cała lekcja, „Challenge” to trzy trudniejsze zadania.</div>
+    <div class="tip" lang="pl">${esc(l.tip)}</div>
+    <details><summary>Words · ${l.words.length}</summary><div class="words">${l.words.map((w) => `<button data-say="${esc(w.en)}">${icon("sound")} ${esc(w.en)} <span lang="pl">${esc(w.pl)}</span></button>`).join("")}</div></details>
+    <div class="actions">${
+      draft
+        ? `<button class="primary" id="resume">Continue ${icon("next")}</button>`
+        : `<button class="primary" id="start">Start ${icon("next")}</button><button class="secondary" id="challenge">${icon("spark")} Challenge · 3</button>`
+    }</div>
+    ${draft ? '<button class="link" id="leave">End this round</button>' : ""}`,
   );
-  if (!list.length) {
-    notice =
-      "Brak poznanych materiałów do powtórki. W panelu rodzica wybierz wcześniejszy tydzień i poznaj materiał.";
-    home();
-    return;
+  on("resume", () => resume(draft));
+  on("leave", () => {
+    localStorage.removeItem(checkpoint(u));
+    lesson(u);
+  });
+  const begin = (challenge) =>
+    name() ? start(u, challenge) : players(() => start(u, challenge));
+  on("start", () => begin(false));
+  on("challenge", () => begin(true));
+}
+
+async function players(after = home) {
+  const keys = playerKeys();
+  const profiles = await Promise.all(
+    keys.map(async (k) => ({
+      k,
+      name: progress((await store.load(k)).events).name,
+    })),
+  );
+  display(
+    "players",
+    `${back}<h1>Who’s playing?</h1>
+    <p lang="pl">Wystarczy pseudonim. Każdy ma swój dziennik.</p>
+    ${profiles.map((p, i) => `<button class="choice" id="player-${i}">${icon("person")}${esc(p.name)} ${p.k === key ? icon("check") : ""}</button>`).join("")}
+    <form id="new-player"><label for="alias">${profiles.length ? "New player" : "Nickname"}</label>
+    <input id="alias" maxlength="24" placeholder="Fox" autocomplete="off" required>
+    <button class="primary">Continue ${icon("next")}</button></form>
+    <button class="link" id="settings" lang="pl">Ustawienia i kopie</button>`,
+  );
+  on("settings", settings);
+  async function activate(k) {
+    key = k;
+    localStorage.setItem("pilot-profile-key", key);
+    history.replaceState(null, "", location.pathname + location.search);
+    await refresh();
   }
+  profiles.forEach(({ k }, i) =>
+    on("player-" + i, async () => {
+      await activate(k);
+      await after();
+      synchronise();
+    }),
+  );
+  el("new-player").onsubmit = guard(async (e) => {
+    e.preventDefault();
+    const alias = el("alias").value.trim();
+    if (!/^[\p{L}\p{M}0-9 -]{1,24}$/u.test(alias))
+      return message("Użyj liter, cyfr, spacji lub kreski.");
+    if (profiles.some((p) => p.name.toLowerCase() === alias.toLowerCase()))
+      return message("Ten gracz już tu jest. Wybierz go z listy.");
+    if (name()) await activate(newKey());
+    await record("profile", { name: alias });
+    remember();
+    await after();
+    synchronise();
+  });
+}
+
+async function start(unit, challenge) {
+  const list = buildSession(course, events, unit.id, { challenge });
+  const id = uid();
+  await record("plan", {
+    week: weekFor(course, unit.id),
+    newPerDay: 4,
+    maxExercises: 12,
+    focus: [],
+    unitId: unit.id,
+    challenge,
+  });
+  resume({ id, unit, list, challenge, version: course.version });
+}
+function savePoint() {
+  const { id, unit, list, challenge, hintId } = round;
+  localStorage.setItem(
+    checkpoint(unit),
+    JSON.stringify({
+      id,
+      version: course.version,
+      ids: list.map((i) => i.id),
+      challenge,
+      hintId,
+      updated: Date.now(),
+    }),
+  );
+}
+function resume(draft) {
   round = {
-    id: uid(),
-    list,
-    index: 0,
-    right: 0,
-    wrong: 0,
-    started: Date.now(),
-    week: activeWeek().id,
+    ...draft,
     busy: false,
+    ...resumePosition(draft.list, events, draft.id),
   };
+  savePoint();
+  if (round.index === round.list.length) return finish();
   question();
 }
+const fields = () => ({
+  sessionId: round.id,
+  unitId: round.unit.id,
+  challenge: round.challenge,
+  week: weekFor(course, round.unit.id),
+});
 function question() {
-  const ex = round.list[round.index];
-  round.answered = false;
-  round.assisted = false;
-  round.selected = [];
-  round.questionAt = Date.now();
-  let body;
-  if (ex.kind === "learn")
-    body = `<div class="q"><span class="q-tag">Najpierw poznaj</span><p class="q-main">${esc(sub(ex.item.en))}</p><p class="q-sub">${esc(sub(ex.item.pl))}</p>${ex.item.cue ? `<p class="q-main" aria-hidden="true">${esc(ex.item.cue)}</p>` : ""}<button class="speak" id="audio">🔊 Posłuchaj i powtórz</button></div><button class="cta" id="learned">Przechodzę do ćwiczenia</button>`;
-  else {
-    const labels = {
-      en2pl: "Co to znaczy?",
-      pl2en: "Jak to powiedzieć?",
-      listen: "Posłuchaj i wybierz",
-      spell: "Napisz po angielsku",
-      gap: "Uzupełnij",
-      order: "Ułóż zdanie",
-    };
-    body = `<div class="q"><span class="q-tag">${labels[ex.kind]}</span><p class="q-main small">${esc(sub(ex.prompt))}</p>${ex.kind === "gap" ? `<p class="q-sub">${esc(sub(ex.item.pl))}</p>` : ""}${ex.kind !== "pl2en" ? `<button class="speak" id="audio">🔊 ${["gap", "order", "spell"].includes(ex.kind) ? "Podpowiedź głosowa" : "Posłuchaj"}</button>` : ""}</div>`;
-    if (ex.kind === "spell")
-      body +=
-        '<label class="note" for="typed">Twoja odpowiedź</label><input class="typed" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="cta" id="check">Sprawdź</button>';
-    else if (ex.kind === "order")
-      body += `<div class="slot" id="slot" aria-live="polite">Dotknij słów po kolei</div><div class="chips">${ex.tokens.map((t, i) => `<button class="chip" id="token-${i}">${esc(sub(t))}</button>`).join("")}</div><button class="ghost" id="undo">Cofnij słowo</button><button class="cta" id="check">Sprawdź</button>`;
-    else
-      body += `<div class="opts">${ex.options.map((o, i) => `<button class="opt" id="option-${i}">${esc(sub(o))}</button>`).join("")}</div>`;
-    if (ex.kind === "listen")
-      body +=
-        '<button class="ghost" id="no-audio">Nie słyszę — ćwicz znaczenie</button>';
-  }
-  app.innerHTML =
-    board(`Zadanie ${round.index + 1} / ${round.list.length}`) +
-    body +
-    '<div id="feedback" aria-live="polite"></div>' +
-    banner() +
-    '<div class="foot"><button id="quit">Zapisz i przerwij</button></div>';
-  on("audio", () => {
-    if (["gap", "order", "spell"].includes(ex.kind) && !round.answered)
-      round.assisted = true;
-    speak(ex.item.en);
-  });
-  on(
-    "learned",
-    guard(async () => {
-      if (round.busy) return;
-      round.busy = true;
-      try {
-        await record("intro", {
-          itemId: ex.item.id,
-          itemRevision: ex.item.revision,
-        });
-        round.answered = true;
-        await next();
-      } finally {
-        if (round) round.busy = false;
+  const { list, index, unit, retry } = round;
+  const item = list[index],
+    gap = item.gap;
+  const listening = item.kind === "listen" && canSpeak();
+  const order = item.kind === "order",
+    spell = item.kind === "spell";
+  const recap = !unit.items.includes(item);
+  const title = order
+    ? "Make a sentence"
+    : spell
+      ? "Write the word"
+      : listening
+        ? "Listen and choose"
+        : gap.q === "___"
+          ? "Choose the answer"
+          : "Fill the gap";
+  const instruction = order
+    ? "Klikaj słowa po kolei, żeby ułożyć zdanie."
+    : spell
+      ? "Wpisz brakujące słowo po angielsku."
+      : listening
+        ? "Posłuchaj i wybierz odpowiedź."
+        : "Wybierz odpowiedź, która tu pasuje.";
+  const options = shuffled(gap.options),
+    tokens = shuffled(item.en.split(" "));
+  if (tokens.join(" ") === item.en) tokens.push(tokens.shift());
+  const selected = [];
+  let response;
+  if (order)
+    response = `<div class="slot" id="slot" aria-live="polite">…</div>
+    <div class="tokens">${tokens.map((t, i) => `<button id="word-${i}">${esc(t)}</button>`).join("")}</div>
+    <div class="actions"><button id="undo" class="secondary">${icon("again")} Undo</button><button class="primary" id="check" disabled>Check</button></div>`;
+  else if (spell)
+    response = `<form id="write"><label for="typed" class="sr">Your answer</label><input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="${esc(gap.a[0] + " " + "_ ".repeat(gap.a.length - 1))}" required><button class="primary" id="check">Check ${icon("check")}</button></form>`;
+  else
+    response = options
+      .map(
+        (v, i) =>
+          `<button class="choice" id="answer-${i}"><span>${"ABC"[i]}</span>${esc(v)}</button>`,
+      )
+      .join("");
+  display(
+    "task",
+    `
+    <div class="line"><strong>${recap ? "Quick review" : round.challenge ? "Challenge" : "Lesson " + number(unit)}</strong><span>${index + 1} / ${list.length}</span></div>
+    <progress aria-label="Questions" max="${list.length}" value="${index + 1}"></progress>
+    <div class="line"><h1>${title}</h1>${help()}</div>
+    <div id="polish" class="explain" lang="pl" hidden>${instruction} „Hint” to podpowiedź. „Save &amp; exit” pozwala wrócić później.</div>
+    ${retry ? `<p class="tip" lang="pl">${esc(item.why)}</p>` : ""}
+    <div class="prompt tint-${number(unit) % 4}">
+      <p id="transcript" ${listening ? "hidden" : ""}>${esc(item.scene)}</p>
+      ${
+        listening
+          ? `<button class="audio play" id="play">${icon("sound")} Listen</button><button class="link" id="read">Read instead</button>`
+          : canSpeak()
+            ? listen(item.scene)
+            : ""
       }
-    }),
+      ${order || gap.q === "___" ? "" : `<strong>${esc(gap.q)}</strong>`}
+    </div>
+    <div id="response">${response}</div>
+    <div id="help-box"><button id="hint" class="link">${icon("spark")} Hint</button>
+    <div id="clue" class="explain" hidden><p lang="pl">${esc(item.scenePl)} ${esc(order ? item.pl : item.why)}</p>
+      <details><summary>Show me</summary><strong>${esc(item.en)}</strong><p lang="pl">${esc(item.pl)}</p>${canSpeak() ? listen(item.en) : ""}</details>
+    </div></div>
+    <div id="feedback" aria-live="polite"></div>`,
   );
-  on(
-    "check",
-    guard(() =>
-      answer(
-        ex.kind === "spell"
-          ? document.getElementById("typed").value
-          : round.selected.map((i) => sub(ex.tokens[i])).join(" "),
-      ),
-    ),
-  );
-  if (ex.kind === "spell")
-    document.getElementById("typed").onkeydown = (e) => {
-      if (e.key === "Enter") guard(() => answer(e.target.value))();
-    };
-  ex.options?.forEach((value, i) =>
-    on(
-      `option-${i}`,
-      guard(() => answer(sub(value))),
-    ),
-  );
-  ex.tokens?.forEach((token, i) =>
-    on(`token-${i}`, () => {
-      if (round.answered || round.selected.includes(i)) return;
-      round.selected.push(i);
-      document.getElementById(`token-${i}`).disabled = true;
-      document.getElementById("slot").textContent = round.selected
-        .map((j) => sub(ex.tokens[j]))
-        .join(" ");
-    }),
-  );
-  on("undo", () => {
-    if (round.answered) return;
-    const i = round.selected.pop();
-    if (i === undefined) return;
-    document.getElementById(`token-${i}`).disabled = false;
-    document.getElementById("slot").textContent =
-      round.selected.map((j) => sub(ex.tokens[j])).join(" ") ||
-      "Dotknij słów po kolei";
+  let mode = listening ? "listen" : item.kind === "listen" ? "gap" : item.kind;
+  on("play", () => speak(item.scene));
+  on("read", () => {
+    mode = "gap";
+    el("transcript").hidden = false;
+    el("read").hidden = true;
   });
-  on("no-audio", () => {
-    if (round.answered || round.busy) return;
-    ex.kind = "pl2en";
-    ex.prompt = ex.item.pl;
-    question();
-  });
-  on(
-    "quit",
-    guard(() => {
-      if (!round.busy) return end(false);
-    }),
-  );
-  if (ex.kind === "listen") speak(ex.item.en);
-}
-async function answer(value) {
-  if (round.answered || round.busy) return;
-  round.busy = true;
-  try {
-    const ex = round.list[round.index],
-      correct = normalize(value) === normalize(sub(ex.correct));
-    await record("attempt", {
-      itemId: ex.item.id,
-      itemRevision: ex.item.revision,
-      kind: ex.kind,
-      correct,
-      assisted: round.assisted,
-      sessionId: round.id,
-      week: round.week,
-      durationMs: Math.min(86400000, Date.now() - round.questionAt),
-    });
-    round.answered = true;
-    round[correct ? "right" : "wrong"]++;
-    document.querySelector(".board").outerHTML = board(
-      `Zadanie ${round.index + 1} / ${round.list.length}`,
-    );
-    document
-      .querySelectorAll(".opt,.chip,#check,#typed,#no-audio")
-      .forEach((el) => (el.disabled = true));
-    document.getElementById("feedback").innerHTML =
-      `<div class="fb ${correct ? "good" : "bad"}">${correct ? "Dobrze!" : `Spróbujemy znów. Poprawnie: ${esc(sub(ex.correct))}`}<small>${esc(sub(ex.item.en))} · ${esc(sub(ex.item.pl))}${round.assisted ? " · z podpowiedzią" : ""}</small></div><button class="cta" id="next">Dalej</button>`;
-    speak(ex.item.en);
-    on("next", guard(next));
-  } finally {
-    if (round) round.busy = false;
+  function reveal() {
+    round.hintId = item.id;
+    savePoint();
+    el("clue").hidden = false;
+
+    el("hint").hidden = true;
   }
+  on("hint", reveal);
+  if (round.hintId === item.id) reveal();
+  // Explain each new action once for this player. The instructions reveal no answers.
+  if (
+    !Object.values(events).some(
+      (e) => e.type === "attempt" && e.unitId && e.kind === mode,
+    )
+  )
+    app.querySelector("[data-pl]").click();
+  const started = Date.now();
+  let finished = false;
+  async function submit(value) {
+    if (finished || round.busy || !value.trim()) return;
+    round.busy = true;
+    const correct = normalize(value) === normalize(order ? item.en : gap.a);
+    const assisted = !!retry || round.hintId === item.id;
+    try {
+      await record("attempt", {
+        ...fields(),
+        itemId: item.id,
+        itemRevision: item.revision,
+        kind: mode,
+        correct,
+        assisted,
+        retry: !!retry,
+        durationMs: Math.min(86400000, Math.max(0, Date.now() - started)),
+      });
+      finished = true;
+    } finally {
+      round.busy = false;
+    }
+    window.speechSynthesis?.cancel();
+    el("response").hidden = true;
+    el("help-box").hidden = true;
+    const again = !correct && !retry,
+      last = index === list.length - 1;
+    el("transcript").hidden = false;
+    if (el("read")) el("read").hidden = true;
+    el("feedback").innerHTML =
+      `<div class="feedback ${correct ? "good" : "fix"}">
+      <h2>${correct ? (retry ? "Got it!" : "That’s right!") : again ? "Take another look" : "Here’s the answer"}</h2>
+      ${!again ? `<strong>${esc(item.en)}</strong><p lang="pl">${esc(item.pl)}</p>${canSpeak() ? listen(item.en) : ""}` : ""}
+      ${!correct ? `<p lang="pl">${esc(item.why)}</p>` : ""}
+      </div>
+      <button class="primary" id="next">${again ? "Try again" : last ? "Finish" : "Next"} ${icon(again ? "again" : "next")}</button>`;
+    on("next", async () => {
+      if (round.busy) return;
+      if (again) {
+        round.retry = true;
+        question();
+        return;
+      }
+      if (last) {
+        await finish();
+        return;
+      }
+      round.retry = false;
+      round.index++;
+      savePoint();
+      question();
+    });
+    el("next").focus();
+  }
+  options.forEach((v, i) => on("answer-" + i, () => submit(v)));
+  if (spell)
+    el("write").onsubmit = guard(async (e) => {
+      e.preventDefault();
+      await submit(el("typed").value);
+    });
+  if (order) {
+    function update() {
+      el("slot").textContent = selected.map((i) => tokens[i]).join(" ") || "…";
+      el("check").disabled = selected.length !== tokens.length;
+      el("undo").disabled = !selected.length;
+    }
+    tokens.forEach((_, i) =>
+      on("word-" + i, () => {
+        selected.push(i);
+        el("word-" + i).disabled = true;
+        update();
+      }),
+    );
+    on("undo", () => {
+      el("word-" + selected.pop()).disabled = false;
+      update();
+    });
+    on("check", () => submit(el("slot").textContent));
+    update();
+  }
+  on("exit", () => {
+    if (round.busy) return;
+    savePoint();
+    home();
+    synchronise();
+  });
+  if (listening) speak(item.scene);
 }
-async function next() {
-  if (!round?.answered) return;
-  round.answered = false;
-  round.index++;
-  if (round.index < round.list.length) question();
-  else await end(true);
-}
-async function end(completed) {
-  if (!round) return;
+async function finish() {
+  if (round.busy) return;
   round.busy = true;
-  const savedRound = round;
+  const { unit, id, challenge } = round;
+  const durationMs = Object.values(events)
+    .filter((e) => e.sessionId === id && e.type === "attempt")
+    .reduce((sum, e) => sum + e.durationMs, 0);
   try {
     await record("session", {
-      sessionId: round.id,
-      week: round.week,
-      completed,
-      durationMs: Math.min(86400000, Date.now() - round.started),
+      ...fields(),
+      completed: true,
+      durationMs: Math.min(86400000, durationMs),
     });
-  } catch (error) {
+  } finally {
     round.busy = false;
-    if (completed) {
-      round.index--;
-      round.answered = true;
-    }
-    throw error;
   }
+  localStorage.removeItem(checkpoint(unit));
   round = null;
-  window.speechSynthesis?.cancel();
-  scheduleSync();
-  if (!completed) {
-    notice =
-      "Postęp zapisany. Niedokończona runda też pomaga zaplanować powtórki.";
-    home();
-    return;
-  }
-  app.innerHTML =
-    board("TRENING ZAKOŃCZONY") +
-    `<div class="result"><div class="score">${savedRound.right}:${savedRound.wrong}</div><h2>Dobra robota!</h2><p>Teraz powiedz jedno zdanie bez ekranu. Następny tydzień wybierzecie razem z rodzicem.</p></div><button class="cta" id="home">Wróć do misji</button>${banner()}`;
-  // Keep background sync from replacing this result screen until the user leaves it.
-  screen = "result";
-  on("home", () => {
-    screen = "home";
-    home();
+  const row = logbook(events).find((r) => r.id === id);
+  const next = course.units[number(unit)],
+    l = unit.lesson;
+  display(
+    "result",
+    `<div class="topic tint-${number(unit) % 4}">
+    <div><div class="kicker">${esc(label(unit))}</div><h1>${challenge ? "Challenge complete!" : "Lesson complete!"}</h1></div>${badge(unit)}</div>
+    ${counts(row)}
+    <div class="speech"><div class="line"><h2>Say it out loud</h2>${help()}</div>
+    <p id="polish" hidden lang="pl" class="explain">${esc(l.sayPl)}</p><p>${esc(l.say)}</p>${canSpeak() ? listen(l.say) : ""}
+    <details><summary>Example</summary><p>${esc(l.example)}</p>${canSpeak() ? listen(l.example) : ""}</details></div>
+    ${next ? `<button class="primary" id="next-lesson">Next lesson ${icon("next")}</button>` : ""}
+    <div class="actions"><button id="lessons" class="secondary">All lessons</button><button class="secondary" id="share">${icon("share")} Share</button></div>
+    <div id="share-text"></div>`,
+  );
+  on("next-lesson", () => lesson(next));
+  bindShare(row, "share", "share-text");
+  synchronise();
+}
+const counts = (
+  row,
+) => `<div class="counts" lang="pl"><span><strong>${row.independent}/${row.total}</strong>Od razu, bez pomocy</span>
+  <span><strong>${row.helped}</strong>Z pomocą lub po poprawce</span><span><strong>${row.missed}</strong>Do ćwiczenia</span></div>`;
+const rowTitle = (row) =>
+  findUnit(row.unitId)
+    ? label(findUnit(row.unitId))
+    : `Pilot · tydzień ${Number(row.week) || "?"}`;
+function bindShare(row, button, target) {
+  on(button, () => {
+    const text = resultMessage(name(), rowTitle(row), row);
+    el(target).innerHTML =
+      `<div lang="pl" class="explain"><p>Wyślij tylko zaufanej osobie. W wiadomości będzie pseudonim i wynik tej rundy.</p>
+      <textarea aria-label="Treść wiadomości" id="summary-${button}" readonly>${esc(text)}</textarea>
+      <div class="actions">${navigator.share ? '<button class="secondary" id="send-' + button + '">Udostępnij</button>' : ""}
+      <button class="secondary" id="copy-${button}">Kopiuj</button></div></div>`;
+    on("send-" + button, async () => {
+      try {
+        await navigator.share({ text });
+      } catch (e) {
+        if (e.name !== "AbortError")
+          message("Skopiuj wynik i wklej go do wiadomości.");
+      }
+    });
+    on("copy-" + button, async () => {
+      const area = el("summary-" + button);
+      area.select();
+      try {
+        await navigator.clipboard.writeText(text);
+        el("copy-" + button).textContent = "Skopiowano";
+      } catch {
+        message("Zaznaczony tekst możesz teraz skopiować.");
+      }
+    });
+    el(target).scrollIntoView({ block: "nearest" });
   });
 }
-function parentScreen() {
-  screen = "parent";
-  const p = stats(),
-    w = activeWeek(),
-    report = weeklyReport(course, events),
-    focus = p.plan.focus[0] || "";
-  const unseen = eligibleItems(course, w.id).filter(
-    (i) => !p.items[i.id]?.seen,
-  );
-  const legacy = localStorage.getItem("eng-trainer-v1");
-  app.innerHTML =
-    board("PANEL RODZICA") +
-    `<div class="hero"><h1>Plan i postęp</h1><p>Ostatnie 7 dni — dni nauki: ${report.practiceDays}, ukończone rundy: ${report.completedSessions}.</p></div>${banner()}
-    <div class="card"><h3>Plan na teraz</h3><label for="week">Tydzień pilota</label><select id="week">${course.weeks.map((x) => `<option value="${x.id}" ${x.id === w.id ? "selected" : ""}>${x.id}. ${esc(x.title)}</option>`).join("")}</select>
-    <label for="new-count">Maksimum nowych słów dziennie</label><select id="new-count">${[0, 1, 2, 3, 4, 5].map((n) => `<option ${n === p.plan.newPerDay ? "selected" : ""}>${n}</option>`).join("")}</select>
-    <label for="length">Długość rundy (razem z nauką nowych rzeczy)</label><select id="length">${[12, 16, 20].map((n) => `<option ${n === p.plan.maxExercises ? "selected" : ""}>${n}</option>`).join("")}</select>
-    <label for="focus">Dodatkowa uwaga</label><select id="focus"><option value="">Zwykłe powtórki</option>${Object.entries(
-      skillNames,
+function showLog() {
+  const rows = logbook(events);
+  display(
+    "log",
+    `${back}<h1>Logbook</h1><p lang="pl">${esc(name() || "Gracz")} · <span id="status">${status()}</span></p>
+  ${rows.length ? "" : '<p lang="pl" class="tip">Tu zobaczysz swoje wyniki po pierwszym zadaniu.</p>'}
+  ${rows
+    .map(
+      (r, i) => `<article><div class="line"><small>${esc(r.day)}</small>
+    <span>${r.challenge ? "Challenge · " : ""}${r.completed ? "Done" : "Unfinished"}</span></div>
+    <h2>${esc(rowTitle(r))}</h2>${counts(r)}
+    <button class="link" id="share-${i}">${icon("share")} Share</button><div id="preview-${i}"></div></article>`,
     )
-      .map(
-        ([id, name]) =>
-          `<option value="${id}" ${focus === id ? "selected" : ""}>${name}</option>`,
-      )
-      .join(
-        "",
-      )}</select><button class="ghost" id="save-plan">Zatwierdź plan</button><p class="note">Tydzień nie zmienia się sam. Krótsza runda może wprowadzić mniej słów. Dużo zaległych powtórek wstrzymuje nowe słowa.</p></div>
-    <div class="card"><h3>Wspólna lekcja · tydzień ${w.id}</h3><p>${esc(w.parentBrief)}</p><ul>${w.outcomes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul><details><summary>Pięć krótkich praktyk</summary><ol>${w.daily.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details><h3>Sprawdź bez gotowych odpowiedzi</h3><ul>${w.parentCheck.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>
-    ${course.units
-      .filter((u) => w.units.includes(u.id))
-      .map(
-        (u) =>
-          `<div class="card"><h3>${esc(u.title)} · książka str. ${u.pages.join("–")}</h3><p>${esc(u.grammar)}</p><details><summary>Materiały do przejrzenia (${u.items.length})</summary><ul>${u.items.map((i) => `<li><b>${esc(sub(i.en))}</b> — ${esc(sub(i.pl))}</li>`).join("")}</ul></details></div>`,
-      )
-      .join("")}
-    <div class="card"><h3>Obserwacja rodzica</h3><label for="rating">Jak było?</label><select id="rating"><option value="okay">W sam raz</option><option value="easy">Łatwo</option><option value="hard">Trudno</option></select><label for="note">Co pamiętał bez pomocy? Co go zainteresowało?</label><textarea id="note" maxlength="1500"></textarea><button class="ghost" id="save-note">Zapisz obserwację</button></div>
-    <div class="card"><h3>Przegląd tygodnia</h3><p>Jeszcze nie wprowadzone — słowa: ${unseen.filter((i) => i.type === "word").length}, zdania: ${unseen.filter((i) => i.type === "sentence").length}.</p><p class="note">To materiał do poznania, a nie błędy. Możecie przedłużyć wcześniejszy tydzień. W tygodniu powtórkowym ćwiczymy tylko poznane rzeczy.</p><p>${esc(report.recommendation.decision === "collect-more-evidence" ? "Za mało prób do decyzji. Zbierz kilka dni obserwacji." : report.recommendation.focus.length ? "Warto utrwalić: " + report.recommendation.focus.map((s) => skillNames[s]).join(", ") : "Sprawdź pamięć i mówienie z rodzicem przed przejściem dalej.")}</p>
-    <table class="tbl"><thead><tr><th>Zakres</th><th>Bez pomocy</th><th>Z pomocą</th></tr></thead><tbody>${report.skills.map((s) => `<tr><td>${esc(skillNames[s.skill])}</td><td>${s.correct}/${s.unaided}</td><td>${s.helped}</td></tr>`).join("")}</tbody></table><button class="ghost" id="export-report">Pobierz raport dla agenta AI</button><p class="note">Raport obejmuje obserwacje i wyniki; nie zawiera klucza dostępu. Agent proponuje zmiany, rodzic je przegląda.</p></div>
-    ${report.parentNotes.length ? `<div class="card"><h3>Ostatnie obserwacje</h3><ul>${report.parentNotes.map((n) => `<li><b>${esc(n.day)} · ${{ easy: "łatwo", okay: "w sam raz", hard: "trudno" }[n.rating]}</b><p>${esc(n.note)}</p></li>`).join("")}</ul></div>` : ""}
-    <div class="card"><h3>Kopia i synchronizacja</h3><p>${esc(statusText())}</p><button class="ghost" id="export-backup">Pobierz pełną kopię postępu</button><label for="import-file">Przywróć z kopii (łączy historię, nie usuwa bieżącej)</label><input type="file" id="import-file" accept="application/json,.json"><button class="ghost" id="import">Wczytaj wybraną kopię</button>${legacy ? '<button class="ghost" id="legacy">Pobierz zachowaną kopię poprzedniej aplikacji</button>' : ""}
-    <label for="share">Link tego ucznia</label><textarea id="share" readonly>${esc(location.origin + location.pathname + "#k=" + key)}</textarea>
-    <label for="sync-url">Adres synchronizacji (ustawienie zaawansowane)</label><input id="sync-url" type="url" value="${esc(syncUrl())}" placeholder="https://eng-sync.t-jetka.workers.dev"><button class="ghost" id="connect">Zapisz adres i synchronizuj</button><p class="note">Na drugim urządzeniu otwórz pełny link tego ucznia. Synchronizacja może chwilę potrwać. Pobieraj pełną kopię postępu co tydzień. Pusty adres wyłącza synchronizację na tym urządzeniu.</p></div>
-    <div class="foot"><button id="back">Wróć do treningu</button></div>`;
-  on("back", home);
-  on(
-    "save-plan",
-    guard(async () => {
-      await record("plan", {
-        week: Number(document.getElementById("week").value),
-        newPerDay: Number(document.getElementById("new-count").value),
-        maxExercises: Number(document.getElementById("length").value),
-        focus: document.getElementById("focus").value
-          ? [document.getElementById("focus").value]
-          : [],
-      });
-      notice =
-        "Plan zatwierdzony. Dotychczasowe odpowiedzi pozostają w historii.";
-      parentScreen();
-      scheduleSync();
-    }),
+    .join("")}
+  <button class="link" id="settings" lang="pl">Ustawienia i kopie</button>`,
   );
-  on(
-    "save-note",
-    guard(async () => {
-      await record("review", {
-        rating: document.getElementById("rating").value,
-        note: document.getElementById("note").value.trim(),
-      });
-      notice = "Obserwacja zapisana w raporcie.";
-      parentScreen();
-      scheduleSync();
-    }),
+  rows.forEach((r, i) => bindShare(r, "share-" + i, "preview-" + i));
+  on("settings", settings);
+}
+function settings() {
+  const legacy = localStorage.getItem("eng-trainer-v1");
+  display(
+    "settings",
+    `${back}<div lang="pl"><h1>Ustawienia i kopie</h1>
+   <p id="status">${status()}</p>
+   <button id="backup" class="secondary">Pobierz kopię</button>
+   <p>Kopia zawiera klucz do profilu. Zachowaj ją dla siebie. Żeby komuś pokazać wynik, wybierz „Share” w dzienniku.</p>
+   <label for="file">Wczytaj kopię z tego profilu</label><input id="file" type="file" accept=".json,application/json">
+   <button class="secondary" id="import">Połącz z historią</button>
+   <details><summary>Więcej opcji</summary>
+   <button class="secondary" id="report">Pobierz szczegółowy raport</button>
+   ${legacy ? '<button class="secondary" id="legacy">Pobierz kopię z pierwszej wersji</button>' : ""}
+   ${
+     inReview()
+       ? "<p>W tej wersji testowej synchronizacja jest wyłączona.</p>"
+       : `
+   <label for="address">Adres synchronizacji</label><input id="address" type="url" value="${esc(syncUrl())}">
+   <button class="secondary" id="connect">Zapisz adres</button>
+   <label for="private">Prywatny link do profilu. Pozwala odczytać i zmieniać historię.</label>
+   <textarea id="private" readonly>${esc(location.origin + location.pathname + "#k=" + key)}</textarea>`
+   }
+   </details></div>`,
   );
-  on("export-report", () =>
-    download(`english-review-${localDay()}.json`, weeklyReport(course, events)),
-  );
-  on("export-backup", () =>
+  on("backup", () =>
     download(`english-backup-${localDay()}.json`, {
       schemaVersion: 2,
       courseId: COURSE_ID,
@@ -528,102 +716,86 @@ function parentScreen() {
   on("legacy", () =>
     download(`english-legacy-backup-${localDay()}.json`, JSON.parse(legacy)),
   );
-  on(
-    "connect",
-    guard(async () => {
-      const url = validateSyncUrl(document.getElementById("sync-url").value);
-      localStorage.setItem("pilot-sync-url", url);
-      notice = url
-        ? "Łączę z Workerem pilota."
-        : "Synchronizacja wyłączona; postęp zostaje na urządzeniu.";
-      parentScreen();
-      await synchronise();
-      notice = url
-        ? syncError
-          ? "Nie potwierdzono zapisu w chmurze."
-          : "Synchronizacja zakończona."
-        : "Synchronizacja wyłączona.";
-      parentScreen();
-    }),
+  on("report", () =>
+    download(`english-review-${localDay()}.json`, weeklyReport(course, events)),
   );
-  on(
-    "import",
-    guard(async () => {
-      const file = document.getElementById("import-file").files[0];
-      if (!file || file.size > 20000000)
-        throw new Error("Wybierz kopię JSON do 20 MB.");
-      const backup = JSON.parse(await file.text()),
-        incoming = validateBackup(backup);
-      if (backup.profileKey !== key)
-        throw new Error(
-          "Ta kopia należy do innego profilu. Otwórz zapisany link tego ucznia, zanim ją wczytasz.",
-        );
-      await store.add(key, Object.values(incoming), true);
-      await refresh();
-      notice = "Połączono historię z kopii. Niczego nie usunięto.";
-      parentScreen();
-      scheduleSync();
-    }),
-  );
+  on("import", async () => {
+    const file = el("file").files[0];
+    if (
+      !file ||
+      file.size > 20000000 ||
+      !file.name.toLowerCase().endsWith(".json")
+    )
+      return message("Wybierz plik JSON do 20 MB.");
+    let incoming;
+    try {
+      const data = JSON.parse(await file.text());
+      incoming = validateBackup(data);
+      if (data.profileKey !== key)
+        return message("To kopia innego gracza. Najpierw otwórz jego profil.");
+    } catch {
+      return message("Nie mogę odczytać tej kopii. Sprawdź plik.");
+    }
+    await store.add(key, Object.values(incoming), true);
+    await refresh();
+    message(
+      "Historie połączone. Wszystkie wcześniejsze wyniki zostały na miejscu.",
+    );
+    synchronise();
+  });
+  on("connect", async () => {
+    let url;
+    try {
+      url = validateSyncUrl(el("address").value);
+    } catch {
+      return message("Sprawdź adres. Musi zaczynać się od https://.");
+    }
+    localStorage.setItem("pilot-sync-url", url);
+    settings();
+    await synchronise();
+  });
 }
 
+async function read(path) {
+  const res = await fetch(path, { cache: "no-cache" });
+  if (!res.ok) throw new Error("Missing file");
+  return res.json();
+}
 async function boot() {
-  const manifest = await fetch("content/pilot.json", {
-    cache: "no-cache",
-  }).then((r) => {
-    if (!r.ok) throw new Error("Nie można wczytać lekcji.");
-    return r.json();
-  });
+  const manifest = await read("content/pilot.json");
   if (
     !Array.isArray(manifest.unitFiles) ||
-    !manifest.unitFiles.every((p) => /^units\/[a-z0-9-]+\.json$/.test(p))
+    !manifest.unitFiles.every((f) => /^units\/u\d{2}\.json$/.test(f))
   )
-    throw new Error("Nieprawidłowe ścieżki lekcji.");
-  const units = await Promise.all(
-    manifest.unitFiles.map((file) =>
-      fetch("content/" + file, { cache: "no-cache" }).then((r) => {
-        if (!r.ok) throw new Error("Nie można wczytać materiału.");
-        return r.json();
-      }),
+    throw new Error("Invalid course path");
+  course = validateCourse({
+    ...manifest,
+    units: await Promise.all(
+      manifest.unitFiles.map((f) => read("content/" + f)),
     ),
-  );
-  course = validateCourse({ ...manifest, units });
-  skillNames = course.skillNames;
-  config = await fetch("config.json", { cache: "no-cache" }).then((r) => {
-    if (!r.ok) throw new Error("Brak konfiguracji.");
-    return r.json();
   });
+  config = await read("config.json");
   store = await openDatabase();
-  const hash = new URLSearchParams(location.hash.slice(1)).get("k");
-  if (hash && !/^[a-z2-9]{12,32}$/.test(hash))
-    throw new Error("Nieprawidłowy link ucznia. Otwórz zachowany pełny link.");
-  key = hash || localStorage.getItem("pilot-profile-key") || newKey();
+  const supplied = new URLSearchParams(location.hash.slice(1)).get("k");
+  if (supplied && !validKey(supplied)) throw new Error("Invalid profile link");
+  key = supplied || localStorage.getItem("pilot-profile-key") || newKey();
   localStorage.setItem("pilot-profile-key", key);
-  history.replaceState(null, "", "#k=" + key);
   await refresh();
-  render();
-  if ("BroadcastChannel" in window) {
-    channel = new BroadcastChannel("english-pilot");
-    channel.onmessage = async (e) => {
-      if (e.data.profile === key) {
-        await refresh();
-        if (!round && screen === "home") render();
-      }
-    };
-  }
-  scheduleSync();
+  if (name()) remember();
+  home();
+  synchronise();
 }
-window.addEventListener("online", scheduleSync);
-window.addEventListener("focus", () => {
-  if (store)
-    refresh()
-      .then(() => {
-        if (!round && screen === "home") render();
-        scheduleSync();
-      })
-      .catch(showError);
-});
+window.addEventListener("online", synchronise);
+window.addEventListener(
+  "focus",
+  guard(async () => {
+    if (!store || !key) return;
+    await refresh();
+    synchronise();
+  }),
+);
 window.addEventListener("hashchange", () => location.reload());
-boot().catch((error) => {
-  app.innerHTML = `<div class="hero"><h1>Nie udało się uruchomić treningu</h1><p>${esc(error.message)}</p><p>Otwórz aplikację przez HTTPS lub lokalny serwer. Nie usuwaj danych przeglądarki.</p></div>`;
+boot().catch(() => {
+  app.innerHTML =
+    '<div lang="pl"><h1>Nie mogę otworzyć lekcji</h1><p>Sprawdź połączenie i link do aplikacji. Zostaw dane przeglądarki na miejscu.</p></div>';
 });

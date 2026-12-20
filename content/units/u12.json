@@ -1,0 +1,235 @@
+{
+  "id": "u12",
+  "title": "Around town",
+  "pages": [
+    98,
+    107
+  ],
+  "items": [
+    {
+      "id": "club-u12-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "listen",
+      "scene": "The store is next to the school. What’s next to the school?",
+      "scenePl": "Sklep jest obok szkoły. Co jest obok szkoły?",
+      "en": "The store.",
+      "pl": "Sklep.",
+      "gap": {
+        "q": "___",
+        "a": "The store.",
+        "options": [
+          "The store.",
+          "The zoo.",
+          "The park."
+        ]
+      },
+      "why": "„Next to” znaczy „obok”. Posłuchaj, jakie miejsce pojawia się na początku zdania."
+    },
+    {
+      "id": "club-u12-two",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "gap",
+      "scene": "Town map  •  2 parks",
+      "scenePl": "Na mapie są dwa parki.",
+      "en": "There are two parks.",
+      "pl": "Są dwa parki.",
+      "gap": {
+        "q": "There ___ two parks.",
+        "a": "are",
+        "options": [
+          "are",
+          "is",
+          "am"
+        ]
+      },
+      "why": "Jeśli są dwa parki, powiedz „There are”. O jednym powiesz „There is”."
+    },
+    {
+      "id": "club-u12-where",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "order",
+      "scene": "It’s next to the store.",
+      "scenePl": "Jest obok sklepu. Zapytaj, gdzie jest szkoła.",
+      "en": "Where’s the school?",
+      "pl": "Gdzie jest szkoła?",
+      "gap": {
+        "q": "___ the school?",
+        "a": "Where’s",
+        "options": [
+          "Where’s",
+          "Who’s",
+          "What color is"
+        ]
+      },
+      "why": "Gdy szukasz miejsca, zacznij od „Where’s”."
+    },
+    {
+      "id": "club-u12-join",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "gap",
+      "scene": "Park · Store · Zoo",
+      "scenePl": "Park, sklep, zoo. Sklep jest pośrodku.",
+      "en": "The store is between the park and the zoo.",
+      "pl": "Sklep jest między parkiem a zoo.",
+      "gap": {
+        "q": "The store is between the park ___ the zoo.",
+        "a": "and",
+        "options": [
+          "and",
+          "or",
+          "to"
+        ]
+      },
+      "why": "Po „between” potrzebujesz dwóch miejsc. Połącz je słowem „and”."
+    },
+    {
+      "id": "club-u12-near",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "spell",
+      "scene": "School · Park",
+      "scenePl": "Szkoła i park stoją obok siebie.",
+      "en": "The park is next to the school.",
+      "pl": "Park jest obok szkoły.",
+      "gap": {
+        "q": "The park is ___ to the school.",
+        "a": "next",
+        "options": [
+          "next",
+          "between",
+          "behind"
+        ]
+      },
+      "why": "„Obok” to dwa słowa. Pierwsze to „next”, drugie „to”."
+    },
+    {
+      "id": "club-u12-map",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "gap",
+      "scene": "Park · Zoo · School · Store. What’s between the zoo and the store?",
+      "scenePl": "Park, zoo, szkoła, sklep. Co jest między zoo a sklepem?",
+      "en": "The school.",
+      "pl": "Szkoła.",
+      "gap": {
+        "q": "___",
+        "a": "The school.",
+        "options": [
+          "The school.",
+          "The park.",
+          "The zoo."
+        ]
+      },
+      "why": "Zacznij od zoo i idź w stronę sklepu. Po drodze jest szkoła."
+    },
+    {
+      "id": "club-u12-place",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "order",
+      "scene": "Where’s the zoo?  •  Zoo · Park",
+      "scenePl": "Gdzie jest zoo? Jest obok parku.",
+      "en": "It’s next to the park.",
+      "pl": "Jest obok parku.",
+      "gap": {
+        "q": "It’s ___ to the park.",
+        "a": "next",
+        "options": [
+          "next",
+          "under",
+          "between"
+        ]
+      },
+      "why": "„Next to” trzymaj razem. Na końcu dodaj „the park”."
+    },
+    {
+      "id": "club-u12-middle",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "town",
+      "kind": "spell",
+      "scene": "Zoo · Park · Store",
+      "scenePl": "Zoo, park, sklep. Gdzie jest park?",
+      "en": "The park is between the zoo and the store.",
+      "pl": "Park jest między zoo a sklepem.",
+      "gap": {
+        "q": "The park is ___ the zoo and the store.",
+        "a": "between",
+        "options": [
+          "between",
+          "next",
+          "behind"
+        ]
+      },
+      "why": "Miejsca po obu stronach parku łączy „and”. Na początku potrzebujesz „between”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Around town",
+    "goal": "Find the park on a map.",
+    "goalPl": "Znajdź park na mapie z klocków.",
+    "model": [
+      {
+        "en": "Where’s the park?",
+        "pl": "Gdzie jest park?"
+      },
+      {
+        "en": "It’s between the school and the zoo.",
+        "pl": "Między szkołą a zoo."
+      },
+      {
+        "en": "There’s a store next to the zoo.",
+        "pl": "Obok zoo jest sklep."
+      }
+    ],
+    "words": [
+      {
+        "en": "park",
+        "pl": "park"
+      },
+      {
+        "en": "school",
+        "pl": "szkoła"
+      },
+      {
+        "en": "zoo",
+        "pl": "zoo"
+      },
+      {
+        "en": "store",
+        "pl": "sklep"
+      },
+      {
+        "en": "between",
+        "pl": "między"
+      },
+      {
+        "en": "next to",
+        "pl": "obok"
+      }
+    ],
+    "tip": "„Next to” oznacza „obok”. Po „between” podaj dwa miejsca i połącz je słowem „and”.",
+    "say": "School · Park · Store. Where’s the park?",
+    "example": "It’s between the school and the store.",
+    "sayPl": "Ustaw trzy klocki w rzędzie. Pierwszy to szkoła, drugi to park, trzeci to sklep. Gdzie jest park?"
+  }
+}

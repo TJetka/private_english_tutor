@@ -1,0 +1,235 @@
+{
+  "id": "u11",
+  "title": "Robot lab",
+  "pages": [
+    88,
+    97
+  ],
+  "items": [
+    {
+      "id": "club-u11-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "listen",
+      "scene": "It has one head and three arms. How many arms?",
+      "scenePl": "Ma jedną głowę i trzy ręce. Ile ma rąk?",
+      "en": "Three.",
+      "pl": "Trzy.",
+      "gap": {
+        "q": "___",
+        "a": "Three.",
+        "options": [
+          "Three.",
+          "One.",
+          "Two."
+        ]
+      },
+      "why": "Słuchaj słowa przed „arms”. „One” mówi tu o głowie."
+    },
+    {
+      "id": "club-u11-body",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "gap",
+      "scene": "This is my robot.",
+      "scenePl": "To mój robot.",
+      "en": "It has green eyes.",
+      "pl": "Ma zielone oczy.",
+      "gap": {
+        "q": "It ___ green eyes.",
+        "a": "has",
+        "options": [
+          "has",
+          "have",
+          "is"
+        ]
+      },
+      "why": "O robocie mówimy „it has”, tak jak „he has”."
+    },
+    {
+      "id": "club-u11-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "order",
+      "scene": "Yes, it has two legs.",
+      "scenePl": "Tak, ma dwie nogi. Zapytaj o nie.",
+      "en": "Does it have two legs?",
+      "pl": "Czy ma dwie nogi?",
+      "gap": {
+        "q": "Does it ___ two legs?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "having"
+        ]
+      },
+      "why": "„Does” jest na początku, potem użyj „it have”."
+    },
+    {
+      "id": "club-u11-blue",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "gap",
+      "scene": "It has two blue eyes. Does it have red eyes?",
+      "scenePl": "Ma dwoje niebieskich oczu. Czy ma czerwone oczy?",
+      "en": "No, it doesn’t.",
+      "pl": "Nie, nie ma.",
+      "gap": {
+        "q": "No, it ___.",
+        "a": "doesn’t",
+        "options": [
+          "doesn’t",
+          "does",
+          "don’t"
+        ]
+      },
+      "why": "Oczy są niebieskie. Przecząca odpowiedź to „No, it doesn’t”."
+    },
+    {
+      "id": "club-u11-eyes",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "spell",
+      "scene": "One eye. Two …",
+      "scenePl": "Jedno oko. Dwoje oczu…",
+      "en": "It has two eyes.",
+      "pl": "Ma dwoje oczu.",
+      "gap": {
+        "q": "It has two ___.",
+        "a": "eyes",
+        "options": [
+          "eyes",
+          "eye",
+          "ears"
+        ]
+      },
+      "why": "Do „eye” dopisz „s”. Zostaw oba „e”."
+    },
+    {
+      "id": "club-u11-match",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "gap",
+      "scene": "A has two arms and one eye. B has one arm and two eyes. Which robot has two eyes?",
+      "scenePl": "A ma dwie ręce i jedno oko. B ma jedną rękę i dwoje oczu. Który ma dwoje oczu?",
+      "en": "Robot B.",
+      "pl": "Robot B.",
+      "gap": {
+        "q": "___",
+        "a": "Robot B.",
+        "options": [
+          "Robot B.",
+          "Robot A.",
+          "Both robots."
+        ]
+      },
+      "why": "Szukasz „two eyes”. Robot A ma dwie ręce, a oko tylko jedno."
+    },
+    {
+      "id": "club-u11-clue",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "order",
+      "scene": "My robot  •  3  •  green  •  arms",
+      "scenePl": "Opisz robota z trzema zielonymi rękami.",
+      "en": "It has three green arms.",
+      "pl": "Ma trzy zielone ręce.",
+      "gap": {
+        "q": "It has ___ green arms.",
+        "a": "three",
+        "options": [
+          "three",
+          "one",
+          "a"
+        ]
+      },
+      "why": "Najpierw liczba, potem kolor. Powiedz „three green arms”."
+    },
+    {
+      "id": "club-u11-math",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "kind": "spell",
+      "scene": "Two robots. Two legs each. How many legs?",
+      "scenePl": "Dwa roboty. Każdy ma dwie nogi. Ile nóg jest razem?",
+      "en": "Four legs.",
+      "pl": "Cztery nogi.",
+      "gap": {
+        "q": "___ legs.",
+        "a": "Four",
+        "options": [
+          "Four",
+          "Two",
+          "Three"
+        ]
+      },
+      "why": "Dwa razy dwa to cztery. „Four” piszemy z „u”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Robot lab",
+    "goal": "Find the mystery robot.",
+    "goalPl": "Rozpoznaj robota po opisie.",
+    "model": [
+      {
+        "en": "It has three eyes.",
+        "pl": "Ma troje oczu."
+      },
+      {
+        "en": "Does it have two arms?",
+        "pl": "Czy ma dwie ręce?"
+      },
+      {
+        "en": "No, it doesn’t. It has four!",
+        "pl": "Nie. Ma cztery!"
+      }
+    ],
+    "words": [
+      {
+        "en": "eye",
+        "pl": "oko"
+      },
+      {
+        "en": "arm",
+        "pl": "ręka"
+      },
+      {
+        "en": "leg",
+        "pl": "noga"
+      },
+      {
+        "en": "head",
+        "pl": "głowa"
+      },
+      {
+        "en": "hand",
+        "pl": "dłoń"
+      },
+      {
+        "en": "robot",
+        "pl": "robot"
+      }
+    ],
+    "tip": "O robocie możesz powiedzieć „it”. Jedno oko to „one eye”, a dwoje oczu to „two eyes”.",
+    "say": "Build a robot in your head. How many eyes and arms does it have?",
+    "example": "It has one eye and four arms.",
+    "sayPl": "Wyobraź sobie robota. Ile ma oczu i rąk?"
+  }
+}

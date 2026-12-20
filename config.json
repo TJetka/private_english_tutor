@@ -1,5 +1,5 @@
 {
-  "appVersion": "2.0.0-pilot.1",
-  "syncUrl": "https://eng-sync.t-jetka.workers.dev",
-  "releaseStatus": "published-pilot"
+  "appVersion": "2.1.0-review.1",
+  "syncUrl": "",
+  "releaseStatus": "parent-review-required"
 }

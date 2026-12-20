@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildSession,
+  activities,
+  weekFor,
+  logbook,
+  resultMessage,
+  resumePosition,
   progress,
   unionEvents,
   validateEvent,
@@ -20,61 +25,133 @@ import {
 } from "./helpers.mjs";
 const course = loadCourse(),
   today = "2026-09-28";
-test("book mapping, identifiers and answer schemas are valid", () => {
+test("12 lessons have complete models and reconstructable answers, with all 80 pilot IDs retained", () => {
   assert.equal(validateCourse(course), course);
+  assert.equal(course.units.length, 12);
+  assert.equal(
+    course.units.flatMap((u) => u.items).filter((i) => !i.kind).length,
+    80,
+  );
   assert.deepEqual(
     course.units.map((u) => u.pages),
     [
       [10, 15],
       [16, 21],
       [22, 27],
+      [28, 37],
+      [38, 47],
+      [48, 57],
+      [58, 67],
+      [70, 77],
+      [78, 87],
+      [88, 97],
+      [98, 107],
+      [108, 117],
     ],
   );
-  assert.deepEqual(
-    course.units.map((u) => u.items.filter((i) => i.type === "word").length),
-    [15, 24, 17],
-  );
-  assert.equal(course.units.flatMap((u) => u.items).length, 80);
-});
-test("fresh session teaches before grading and retains later word recall", () => {
-  const list = buildSession(course, {}, today, seededRandom());
-  assert.ok(list.length <= 20 && list.length >= 12);
-  const introduced = new Set();
-  for (const ex of list) {
-    if (ex.kind === "learn") introduced.add(ex.item.id);
-    else assert.ok(introduced.has(ex.item.id));
-  }
-  for (const id of introduced) {
-    if (course.units[0].items.find((i) => i.id === id).type === "word")
-      assert.equal(list.filter((e) => e.item.id === id).length, 3);
-  }
-  assert.ok(list.filter((e) => e.item.type === "sentence").length >= 4);
-});
-test("L1: crowded review retains grammar and previous-unit sentences", () => {
-  const plan = event("plan", {
-    week: 3,
-    newPerDay: 4,
-    maxExercises: 20,
-    focus: [],
-  });
-  const intros = course.units
-    .flatMap((u) => u.items)
-    .map((i) =>
-      event("intro", { itemId: i.id, itemRevision: 1, day: "2026-09-20" }),
+  for (const unit of course.units) {
+    const tasks = activities(unit);
+    assert.deepEqual(
+      tasks.map((i) => i.kind),
+      ["listen", "gap", "order", "gap", "spell", "gap", "order", "spell"],
     );
-  const list = buildSession(
-    course,
-    mapEvents([plan, ...intros]),
-    today,
-    seededRandom(),
-  );
-  assert.equal(list.length, 20);
-  assert.equal(list.filter((e) => e.item.type === "sentence").length, 4);
-  assert.ok(
-    list.some(
-      (e) => e.item.type === "sentence" && e.item.id.startsWith("dk-u01"),
+    for (const i of tasks) {
+      assert.equal(i.gap.q.replace("___", i.gap.a), i.en);
+      assert.ok(i.why && i.scenePl && i.pl);
+    }
+    assert.ok(unit.lesson.words.length >= 3 && unit.lesson.model.length >= 2);
+  }
+  const bad = structuredClone(course);
+  activities(bad.units[1])[0].en = "Something else.";
+  assert.throws(() => validateCourse(bad), /Invalid gap/);
+});
+test("jumping directly into any lesson starts there and never creates earlier history", () => {
+  for (const [index, unit] of course.units.entries()) {
+    const events = {};
+    const tasks = buildSession(course, events, unit.id, {
+      today,
+      random: seededRandom(),
+    });
+    const core = activities(unit);
+    assert.equal(tasks[0], core[0]);
+    assert.deepEqual(
+      tasks.filter((i) => core.includes(i)),
+      core,
+    );
+    assert.equal(tasks.length, 8 + Number(index > 0));
+    if (index)
+      assert.ok(activities(course.units[index - 1]).includes(tasks[2]));
+    assert.deepEqual(events, {});
+    assert.deepEqual(
+      buildSession(course, events, unit.id, { challenge: true }),
+      core.slice(-3),
+    );
+  }
+  assert.throws(() => buildSession(course, {}, "bad-id"));
+  assert.equal(weekFor(course, "u04"), 5);
+  assert.equal(eligibleItems(course, 4).filter((i) => !i.kind).length, 80);
+});
+test("an overdue backlog cannot replace the current topic or exceed two recap questions", () => {
+  const past = course.units.slice(0, 8).flatMap(activities);
+  const old = mapEvents(
+    past.map((i) =>
+      attempt({ itemId: i.id, day: "2026-09-10", at: "2026-09-10T09:00:00Z" }),
     ),
   );
+  const list = buildSession(course, old, "u10", {
+    today,
+    random: seededRandom(),
+  });
+  assert.equal(list.length, 10);
+  assert.equal(list.filter((i) => past.includes(i)).length, 2);
+  assert.equal(new Set(list).size, list.length);
+  assert.equal(list.filter((i) => i.id.startsWith("club-u10")).length, 8);
+});
+test("a fresh success is not repeated as filler; a missed item comes back when due", () => {
+  const target = activities(course.units[0])[4];
+  const events = mapEvents([attempt({ itemId: target.id, correct: false })]);
+  for (const [day, count] of [
+    [today, 0],
+    ["2026-09-29", 1],
+  ]) {
+    const tasks = buildSession(course, events, "u07", {
+      today: day,
+      random: seededRandom(),
+    });
+    assert.equal(tasks.filter((t) => t.id === target.id).length, count);
+  }
+});
+test("logbook counts first answers, corrections, unresolved attempts and unfinished rounds separately", () => {
+  const fields = { unitId: "u10", week: 10, challenge: true };
+  const events = mapEvents([
+    attempt({ ...fields, itemId: "one" }),
+    attempt({ ...fields, itemId: "two", correct: false }),
+    attempt({ ...fields, itemId: "two", assisted: true, retry: true }),
+    attempt({ ...fields, itemId: "three", assisted: true }),
+    attempt({ ...fields, itemId: "four", correct: false }),
+    event("session", {
+      ...fields,
+      sessionId: "session-00000001",
+      completed: true,
+      durationMs: 2500,
+    }),
+    attempt({ ...fields, sessionId: "session-unfinished" }),
+  ]);
+  const rows = logbook(events);
+  assert.equal(rows.length, 2);
+  const row = rows.find((r) => r.completed);
+  assert.deepEqual(
+    [row.total, row.independent, row.helped, row.missed],
+    [4, 1, 2, 1],
+  );
+  assert.equal(rows.find((r) => !r.completed).total, 1);
+  const text = resultMessage("Fox", "Whose pet?", {
+    ...row,
+    profileKey: "secret",
+  });
+  assert.match(text, /Fox .* Whose pet\? .* Wyzwanie .* 1\/4/);
+  assert.doesNotMatch(text, /secret|session-|unitId|https|#/);
+  assert.equal(logbook(mapEvents([attempt(), attempt()]))[0].total, 2);
 });
 test("L2: same-day success never promotes or advances the plan", () => {
   const events = mapEvents([
@@ -110,50 +187,6 @@ test("an error schedules tomorrow; same-day correction cannot mask it", () => {
   const r = progress(events, today).items["dk-u01-hello"];
   assert.equal(r.box, 0);
   assert.equal(r.due, dayNumber(today) + 1);
-});
-test("daily new word cap applies across repeated rounds", () => {
-  const intros = course.units[0].items
-    .filter((i) => i.type === "word")
-    .slice(0, 4)
-    .map((i) => event("intro", { itemId: i.id, itemRevision: 1 }));
-  assert.equal(
-    buildSession(course, mapEvents(intros), today, seededRandom()).filter(
-      (e) => e.kind === "learn" && e.item.type === "word",
-    ).length,
-    0,
-  );
-});
-test("review week keeps all three units eligible without new words", () => {
-  const events = mapEvents([
-    event("plan", { week: 4, newPerDay: 4, maxExercises: 20, focus: [] }),
-    ...course.units
-      .flatMap((u) => u.items)
-      .map((i) =>
-        event("intro", { itemId: i.id, itemRevision: 1, day: "2026-09-20" }),
-      ),
-  ]);
-  assert.equal(
-    buildSession(course, events, today, seededRandom()).filter(
-      (e) => e.kind === "learn",
-    ).length,
-    0,
-  );
-  assert.equal(eligibleItems(course, 4).length, 80);
-});
-test("review week with sparse history does not introduce unseen sentences", () => {
-  const events = mapEvents([
-    event("plan", { week: 4, newPerDay: 4, maxExercises: 20, focus: [] }),
-    event("intro", {
-      itemId: "dk-u01-hello",
-      itemRevision: 1,
-      day: "2026-09-20",
-    }),
-  ]);
-  assert.ok(
-    buildSession(course, events, today, seededRandom()).every(
-      (e) => e.kind !== "learn" && e.item.id === "dk-u01-hello",
-    ),
-  );
 });
 test("S4: event union is lossless, idempotent and order independent", () => {
   const a = mapEvents([attempt()]),
@@ -238,18 +271,6 @@ test("review report preserves exercise types and assistance within its date wind
   );
   assert.ok(report.recentAttempts.every((e) => !("sessionId" in e)));
 });
-test("no speech support means visual recall instead of listening", () => {
-  const events = mapEvents(
-    course.units[0].items.map((i) =>
-      event("intro", { itemId: i.id, itemRevision: 1, day: "2026-09-20" }),
-    ),
-  );
-  assert.ok(
-    buildSession(course, events, today, seededRandom(), false).every(
-      (e) => e.kind !== "listen",
-    ),
-  );
-});
 test("normalization accepts curly apostrophes and harmless punctuation", () =>
   assert.equal(normalize(" Let’s  play! "), normalize("Let's play.")));
 test("malformed events and invalid calendar dates fail validation", () => {
@@ -257,32 +278,70 @@ test("malformed events and invalid calendar dates fail validation", () => {
   assert.throws(() => validateEvent({ ...attempt(), day: "2026-02-31" }));
   assert.throws(() => validateEvent({ ...attempt(), id: "__proto__" }));
 });
-test("smoke: tiny round produces reloadable progress and parent report", () => {
-  const list = buildSession(course, {}, today, seededRandom()),
-    events = {};
-  for (const ex of list) {
-    const e =
-      ex.kind === "learn"
-        ? event("intro", { itemId: ex.item.id, itemRevision: 1 })
-        : attempt({ itemId: ex.item.id });
-    events[e.id] = e;
-  }
-  const end = event("session", {
-    sessionId: "session-00000001",
-    completed: true,
-    durationMs: 480000,
-  });
-  events[end.id] = end;
-  const report = weeklyReport(
-    course,
-    JSON.parse(JSON.stringify(events)),
+test("smoke: a lesson creates a reloadable logbook and an optional report", () => {
+  const list = buildSession(course, {}, "u01", {
     today,
+    random: seededRandom(),
+  });
+  const events = mapEvents([
+    ...list.map((i) => attempt({ itemId: i.id, unitId: "u01", kind: i.kind })),
+    event("session", {
+      unitId: "u01",
+      sessionId: "session-00000001",
+      completed: true,
+      durationMs: 480000,
+    }),
+  ]);
+  const reloaded = JSON.parse(JSON.stringify(events));
+  assert.equal(weeklyReport(course, reloaded, today).completedSessions, 1);
+  assert.equal(logbook(reloaded)[0].independent, list.length);
+  assert.equal(progress(reloaded, today).xp, list.length * 10);
+});
+test("missed and assisted work outranks equally due independent answers", () => {
+  const past = activities(course.units[0]);
+  const events = mapEvents(
+    past.map((i, index) =>
+      attempt({
+        day: "2026-09-20",
+        at: "2026-09-20T09:00:00Z",
+        itemId: i.id,
+        correct: index !== 2,
+        assisted: index === 4,
+      }),
+    ),
   );
-  assert.equal(report.completedSessions, 1);
-  assert.equal(report.practiceDays, 1);
-  assert.ok(report.items.some((i) => i.seen));
-  assert.equal(
-    progress(events, today).xp,
-    list.filter((e) => e.kind !== "learn").length * 10,
-  );
+  const list = buildSession(course, events, "u02", {
+    today,
+    random: seededRandom(),
+  });
+  assert.deepEqual(new Set(list.slice(2, 4)), new Set([past[2], past[4]]));
+});
+test("resume after a mistake, correction, and second miss never invents or loses answers", () => {
+  const list = activities(course.units[5]);
+  const id = "session-00000001";
+  const prior = attempt({ itemId: list[1].id, sessionId: "another-session" });
+  const wrong = attempt({ itemId: list[0].id, correct: false });
+  assert.deepEqual(resumePosition(list, mapEvents([wrong]), id), {
+    index: 0,
+    retry: true,
+  });
+  for (const correct of [false, true]) {
+    const retry = attempt({
+      itemId: list[0].id,
+      correct,
+      assisted: true,
+      retry: true,
+    });
+    const events = mapEvents([prior, wrong, retry]);
+    assert.deepEqual(resumePosition(list, events, id), {
+      index: 1,
+      retry: false,
+    });
+    assert.deepEqual(resumePosition(list.slice(0, 1), events, id), {
+      index: 1,
+      retry: false,
+    });
+  }
+  assert.throws(() => validateEvent({ ...wrong, retry: true }));
+  assert.throws(() => validateEvent({ ...wrong, unitId: "invalid" }));
 });

@@ -1,0 +1,239 @@
+{
+  "id": "u06",
+  "title": "Family photo",
+  "pages": [
+    48,
+    57
+  ],
+  "items": [
+    {
+      "id": "club-u06-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "listen",
+      "scene": "Who’s this?",
+      "scenePl": "Kto to jest?",
+      "en": "She’s my mom.",
+      "pl": "To moja mama.",
+      "gap": {
+        "q": "___",
+        "a": "She’s my mom.",
+        "options": [
+          "She’s my mom.",
+          "It’s a ball.",
+          "I’m ten."
+        ]
+      },
+      "why": "„Who” znaczy „kto”. W odpowiedzi przedstaw osobę."
+    },
+    {
+      "id": "club-u06-dad",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "gap",
+      "scene": "This is my dad.",
+      "scenePl": "To mój tata.",
+      "en": "He’s a vet.",
+      "pl": "Jest weterynarzem.",
+      "gap": {
+        "q": "___ a vet.",
+        "a": "He’s",
+        "options": [
+          "He’s",
+          "She’s",
+          "They’re"
+        ]
+      },
+      "why": "O tacie powiedz „he”. „He’s” to krótsze „he is”."
+    },
+    {
+      "id": "club-u06-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "order",
+      "scene": "Yes, she is. Her name is Sue.",
+      "scenePl": "Tak, ma na imię Sue. Zapytaj, czy to jej siostra.",
+      "en": "Is she your sister?",
+      "pl": "Czy to twoja siostra?",
+      "gap": {
+        "q": "Is she ___ sister?",
+        "a": "your",
+        "options": [
+          "your",
+          "you",
+          "yours"
+        ]
+      },
+      "why": "W pytaniu zacznij od „Is she”. Przed „sister” dodaj „your”."
+    },
+    {
+      "id": "club-u06-no",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "gap",
+      "scene": "Is he your dad?  •  He’s my uncle.",
+      "scenePl": "Czy to twój tata? To twój wujek.",
+      "en": "No, he isn’t.",
+      "pl": "Nie, to nie on.",
+      "gap": {
+        "q": "No, he ___.",
+        "a": "isn’t",
+        "options": [
+          "isn’t",
+          "is",
+          "aren’t"
+        ]
+      },
+      "why": "Rozmówca pomylił tatę z wujkiem. Zaprzecz słowami „No, he isn’t”."
+    },
+    {
+      "id": "club-u06-person",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "spell",
+      "scene": "It’s my brother.",
+      "scenePl": "To mój brat. Zapytaj, kto to jest.",
+      "en": "Who’s this?",
+      "pl": "Kto to jest?",
+      "gap": {
+        "q": "___’s this?",
+        "a": "Who",
+        "options": [
+          "Who",
+          "What",
+          "How"
+        ]
+      },
+      "why": "Gdy pytasz o człowieka, zacznij od „Who”."
+    },
+    {
+      "id": "club-u06-which",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "gap",
+      "scene": "My mom is a teacher. My uncle is a vet. Who helps animals?",
+      "scenePl": "Mama uczy w szkole. Wujek jest weterynarzem. Kto pomaga zwierzętom?",
+      "en": "My uncle.",
+      "pl": "Mój wujek.",
+      "gap": {
+        "q": "___",
+        "a": "My uncle.",
+        "options": [
+          "My uncle.",
+          "My mom.",
+          "My dad."
+        ]
+      },
+      "why": "„A vet” pomaga zwierzętom. W tej rodzinie to wujek."
+    },
+    {
+      "id": "club-u06-job",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "order",
+      "scene": "Who’s the teacher?  •  Mom",
+      "scenePl": "Kto uczy w szkole? Mama.",
+      "en": "My mom is a teacher.",
+      "pl": "Moja mama jest nauczycielką.",
+      "gap": {
+        "q": "My mom ___ a teacher.",
+        "a": "is",
+        "options": [
+          "is",
+          "am",
+          "are"
+        ]
+      },
+      "why": "Zacznij od „My mom”. Przed nazwą zawodu wstaw „is a”."
+    },
+    {
+      "id": "club-u06-sibling",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "kind": "spell",
+      "scene": "Mia and her brother Sam. Who is Mia to Sam?",
+      "scenePl": "Mia i jej brat Sam. Kim dla Sama jest Mia?",
+      "en": "She’s his sister.",
+      "pl": "Jest jego siostrą.",
+      "gap": {
+        "q": "She’s his ___.",
+        "a": "sister",
+        "options": [
+          "sister",
+          "mom",
+          "uncle"
+        ]
+      },
+      "why": "Sam to brat Mii. Mia to jego siostra, czyli „sister”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Family photo",
+    "goal": "Meet Mia’s family.",
+    "goalPl": "Zgadnij, kto jest kim na zdjęciu Mii.",
+    "model": [
+      {
+        "en": "Who’s this?",
+        "pl": "Kto to jest?"
+      },
+      {
+        "en": "She’s my sister.",
+        "pl": "To moja siostra."
+      },
+      {
+        "en": "Is he your dad?",
+        "pl": "Czy to twój tata?"
+      },
+      {
+        "en": "No, he isn’t. He’s my uncle.",
+        "pl": "Nie, to mój wujek."
+      }
+    ],
+    "words": [
+      {
+        "en": "mom",
+        "pl": "mama"
+      },
+      {
+        "en": "dad",
+        "pl": "tata"
+      },
+      {
+        "en": "sister",
+        "pl": "siostra"
+      },
+      {
+        "en": "brother",
+        "pl": "brat"
+      },
+      {
+        "en": "uncle",
+        "pl": "wujek"
+      },
+      {
+        "en": "vet",
+        "pl": "weterynarz"
+      }
+    ],
+    "tip": "O osobę zapytaj „Who’s this?”. Gdy chcesz zgadnąć, możesz zapytać „Is she your sister?”.",
+    "say": "This is Sam. He’s your brother. Is he your uncle?",
+    "example": "No, he isn’t. He’s my brother.",
+    "sayPl": "Sam jest twoim bratem. Ktoś pyta, czy to twój wujek. Co odpowiesz?"
+  }
+}

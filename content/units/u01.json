@@ -6,13 +6,12 @@
     15
   ],
   "provenance": {
-    "preparedOn": "2026-09-27",
-    "preparedFromGit": "59257ca",
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original practice adapted to the learning objectives of the supplied book; no page scans or recordings distributed.",
-    "reviewStatus": "parent-approved",
-    "approvedOn": "2026-09-28"
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
   },
   "grammar": "Przedstaw się: I’m… lub My name is… / My name’s… . O wiek pytamy How old are you? O wieku mówimy I’m ten, nie I have ten. How are you? pyta o samopoczucie.",
   "items": [
@@ -286,6 +285,215 @@
           "My name"
         ]
       }
+    },
+    {
+      "id": "club-u01-greet",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "listen",
+      "scene": "Hi! What’s your name?",
+      "scenePl": "Cześć! Jak masz na imię?",
+      "en": "I’m Sam.",
+      "pl": "Jestem Sam.",
+      "gap": {
+        "q": "___",
+        "a": "I’m Sam.",
+        "options": [
+          "I’m Sam.",
+          "I’m ten.",
+          "I’m fine, thanks."
+        ]
+      },
+      "why": "Pytanie o imię poznasz po słowie „name”."
+    },
+    {
+      "id": "club-u01-player",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "gap",
+      "scene": "Hello, I’m Jo.",
+      "scenePl": "Cześć, jestem Jo.",
+      "en": "My name is Jo.",
+      "pl": "Mam na imię Jo.",
+      "gap": {
+        "q": "My name ___ Jo.",
+        "a": "is",
+        "options": [
+          "is",
+          "am",
+          "are"
+        ]
+      },
+      "why": "„My name” łączy się z „is”. Krócej możesz powiedzieć „I’m Jo”."
+    },
+    {
+      "id": "club-u01-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "order",
+      "scene": "I’m Leo. And you?",
+      "scenePl": "Jestem Leo. A ty? Zapytaj o imię.",
+      "en": "What’s your name?",
+      "pl": "Jak masz na imię?",
+      "gap": {
+        "q": "What’s ___ name?",
+        "a": "your",
+        "options": [
+          "your",
+          "you",
+          "yours"
+        ]
+      },
+      "why": "„Your name” to „twoje imię”. Te dwa słowa idą razem."
+    },
+    {
+      "id": "club-u01-fine",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "gap",
+      "scene": "How are you?",
+      "scenePl": "Jak się masz?",
+      "en": "I’m fine, thanks.",
+      "pl": "Dobrze, dzięki.",
+      "gap": {
+        "q": "___",
+        "a": "I’m fine, thanks.",
+        "options": [
+          "I’m fine, thanks.",
+          "My name is Tom.",
+          "I’m nine years old."
+        ]
+      },
+      "why": "„How are you?” to pytanie o samopoczucie. O wiek pytamy „How old are you?”."
+    },
+    {
+      "id": "club-u01-age",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "spell",
+      "scene": "I’m nine.",
+      "scenePl": "Mam dziewięć lat. Jak zapytasz o wiek?",
+      "en": "How old are you?",
+      "pl": "Ile masz lat?",
+      "gap": {
+        "q": "How ___ are you?",
+        "a": "old",
+        "options": [
+          "old",
+          "fine",
+          "many"
+        ]
+      },
+      "why": "W pytaniu o wiek po „How” wstaw „old”."
+    },
+    {
+      "id": "club-u01-read",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "gap",
+      "scene": "I’m Pat. I’m nine. Mia is ten. How old is Pat?",
+      "scenePl": "Pat ma dziewięć lat, a Mia dziesięć. Ile lat ma Pat?",
+      "en": "Nine.",
+      "pl": "Dziewięć.",
+      "gap": {
+        "q": "___",
+        "a": "Nine.",
+        "options": [
+          "Nine.",
+          "Ten.",
+          "Pat."
+        ]
+      },
+      "why": "Pat mówi o sobie „I’m nine”. Dziesięć lat ma Mia."
+    },
+    {
+      "id": "club-u01-reply",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "order",
+      "scene": "How old are you?  •  10",
+      "scenePl": "Ile masz lat? Odpowiedz w imieniu dziesięciolatka.",
+      "en": "I’m ten years old.",
+      "pl": "Mam dziesięć lat.",
+      "gap": {
+        "q": "I’m ten ___ old.",
+        "a": "years",
+        "options": [
+          "years",
+          "year",
+          "name"
+        ]
+      },
+      "why": "Zacznij od „I’m ten”. Na końcu dodaj „years old”."
+    },
+    {
+      "id": "club-u01-number",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "kind": "spell",
+      "scene": "4 + 5 = ?",
+      "scenePl": "Cztery plus pięć. Zapisz wynik po angielsku.",
+      "en": "Nine.",
+      "pl": "Dziewięć.",
+      "gap": {
+        "q": "___.",
+        "a": "Nine",
+        "options": [
+          "Nine",
+          "Ten",
+          "Five"
+        ]
+      },
+      "why": "Dziewięć to „nine”. Pamiętaj o „e” na końcu."
     }
-  ]
+  ],
+  "lesson": {
+    "title": "Meet the team",
+    "goal": "Meet a new player.",
+    "goalPl": "Poznaj kogoś z drużyny.",
+    "model": [
+      {
+        "en": "Hi! I’m Leo. What’s your name?",
+        "pl": "Cześć! Jestem Leo. Jak masz na imię?"
+      },
+      {
+        "en": "I’m Mia. How old are you?",
+        "pl": "Jestem Mia. Ile masz lat?"
+      },
+      {
+        "en": "I’m ten. How about you?",
+        "pl": "Mam dziesięć lat. A ty?"
+      }
+    ],
+    "words": [
+      {
+        "en": "name",
+        "pl": "imię"
+      },
+      {
+        "en": "nine",
+        "pl": "dziewięć"
+      },
+      {
+        "en": "ten",
+        "pl": "dziesięć"
+      },
+      {
+        "en": "I’m fine, thanks.",
+        "pl": "Dobrze, dzięki."
+      }
+    ],
+    "tip": "Po angielsku „mam dziesięć lat” to „I’m ten”. Możesz też powiedzieć „I’m ten years old”.",
+    "say": "What’s your name? How old are you?",
+    "example": "I’m Sam. I’m nine.",
+    "sayPl": "Przedstaw się i powiedz, ile masz lat. Możesz wymyślić imię i wiek."
+  }
 }

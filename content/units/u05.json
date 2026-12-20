@@ -1,0 +1,239 @@
+{
+  "id": "u05",
+  "title": "At the zoo",
+  "pages": [
+    38,
+    47
+  ],
+  "items": [
+    {
+      "id": "club-u05-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "listen",
+      "scene": "What are those?",
+      "scenePl": "Co to za zwierzęta w oddali?",
+      "en": "They’re bears.",
+      "pl": "To niedźwiedzie.",
+      "gap": {
+        "q": "___",
+        "a": "They’re bears.",
+        "options": [
+          "They’re bears.",
+          "It’s a bear.",
+          "It’s green."
+        ]
+      },
+      "why": "„Those” mówi ci, że zwierząt jest kilka. Zacznij od „They’re”."
+    },
+    {
+      "id": "club-u05-far",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "gap",
+      "scene": "One tiger, far away.",
+      "scenePl": "Jeden tygrys daleko od ciebie.",
+      "en": "What’s that?",
+      "pl": "Co to tam jest?",
+      "gap": {
+        "q": "What’s ___?",
+        "a": "that",
+        "options": [
+          "that",
+          "this",
+          "those"
+        ]
+      },
+      "why": "Jeden tygrys daleko od ciebie to „that”. „This” pasuje, gdy jest blisko."
+    },
+    {
+      "id": "club-u05-group",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "order",
+      "scene": "Three zebras, far away.",
+      "scenePl": "Trzy zebry w oddali. Zapytaj, co to za zwierzęta.",
+      "en": "What are those?",
+      "pl": "Co to za zwierzęta tam dalej?",
+      "gap": {
+        "q": "What are ___?",
+        "a": "those",
+        "options": [
+          "those",
+          "that",
+          "this"
+        ]
+      },
+      "why": "Zacznij od „What are”. Na końcu dodaj „those”."
+    },
+    {
+      "id": "club-u05-near",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "gap",
+      "scene": "Two frogs, here by my feet.",
+      "scenePl": "Dwie żaby tuż przy moich stopach.",
+      "en": "What are these?",
+      "pl": "Co to za zwierzęta tutaj?",
+      "gap": {
+        "q": "What are ___?",
+        "a": "these",
+        "options": [
+          "these",
+          "this",
+          "those"
+        ]
+      },
+      "why": "Żaby są tuż obok. Jest ich kilka, więc pasuje „these”."
+    },
+    {
+      "id": "club-u05-frog",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "spell",
+      "scene": "It’s green. It jumps.  🐸",
+      "scenePl": "Jest zielona i skacze.",
+      "en": "It’s a frog.",
+      "pl": "To żaba.",
+      "gap": {
+        "q": "It’s a ___.",
+        "a": "frog",
+        "options": [
+          "frog",
+          "tiger",
+          "bear"
+        ]
+      },
+      "why": "Żaba to „frog”. Na końcu piszemy „g”."
+    },
+    {
+      "id": "club-u05-choose",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "gap",
+      "scene": "Mia likes bears. Leo likes tigers. A new shirt for Leo. Which animal?",
+      "scenePl": "Mia lubi niedźwiedzie, a Leo tygrysy. Które zwierzę wybierzesz na koszulkę dla Leo?",
+      "en": "A tiger.",
+      "pl": "Tygrysa.",
+      "gap": {
+        "q": "___",
+        "a": "A tiger.",
+        "options": [
+          "A tiger.",
+          "A bear.",
+          "A frog."
+        ]
+      },
+      "why": "„Leo likes tigers” znaczy, że Leo lubi tygrysy. Wybierz tygrysa na jego koszulkę."
+    },
+    {
+      "id": "club-u05-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "order",
+      "scene": "A zebra!",
+      "scenePl": "Zebra! Zapytaj, jakie zwierzę ktoś lubi najbardziej.",
+      "en": "What’s your favorite animal?",
+      "pl": "Jakie jest twoje ulubione zwierzę?",
+      "gap": {
+        "q": "What’s your ___ animal?",
+        "a": "favorite",
+        "options": [
+          "favorite",
+          "far",
+          "name"
+        ]
+      },
+      "why": "„Your favorite animal” to „twoje ulubione zwierzę”. Zacznij od „What’s”."
+    },
+    {
+      "id": "club-u05-stripes",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "animals",
+      "kind": "spell",
+      "scene": "Black and white stripes.  🦓",
+      "scenePl": "Czarne i białe paski.",
+      "en": "My favorite animal is a zebra.",
+      "pl": "Moje ulubione zwierzę to zebra.",
+      "gap": {
+        "q": "My favorite animal is a ___.",
+        "a": "zebra",
+        "options": [
+          "zebra",
+          "bear",
+          "frog"
+        ]
+      },
+      "why": "„Zebra” ma taką samą pisownię po polsku i angielsku. Posłuchaj wymowy."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "At the zoo",
+    "goal": "Pick a team mascot.",
+    "goalPl": "Wybierz zwierzę na maskotkę drużyny.",
+    "model": [
+      {
+        "en": "What’s that?",
+        "pl": "Co to tam jest?"
+      },
+      {
+        "en": "It’s a tiger.",
+        "pl": "To tygrys."
+      },
+      {
+        "en": "What are those?",
+        "pl": "Co to za zwierzęta tam dalej?"
+      },
+      {
+        "en": "They’re zebras.",
+        "pl": "To zebry."
+      }
+    ],
+    "words": [
+      {
+        "en": "tiger",
+        "pl": "tygrys"
+      },
+      {
+        "en": "zebra",
+        "pl": "zebra"
+      },
+      {
+        "en": "frog",
+        "pl": "żaba"
+      },
+      {
+        "en": "bear",
+        "pl": "niedźwiedź"
+      },
+      {
+        "en": "favorite",
+        "pl": "ulubiony"
+      },
+      {
+        "en": "far away",
+        "pl": "daleko"
+      }
+    ],
+    "tip": "Gdy wskazujesz coś w oddali, powiedz „that”. Jeśli widzisz tam kilka zwierząt, powiedz „those”.",
+    "say": "What’s your favorite animal? Pick a mascot.",
+    "example": "My favorite animal is a tiger.",
+    "sayPl": "Jakie zwierzę lubisz najbardziej? Wybierz maskotkę dla drużyny."
+  }
+}

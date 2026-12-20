@@ -1,0 +1,239 @@
+{
+  "id": "u13",
+  "title": "Where’s the cat?",
+  "pages": [
+    108,
+    117
+  ],
+  "items": [
+    {
+      "id": "club-u13-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "listen",
+      "scene": "The cat is under the bed. Where’s the cat?",
+      "scenePl": "Kot jest pod łóżkiem. Gdzie jest kot?",
+      "en": "Under the bed.",
+      "pl": "Pod łóżkiem.",
+      "gap": {
+        "q": "___",
+        "a": "Under the bed.",
+        "options": [
+          "Under the bed.",
+          "On the bed.",
+          "In a box."
+        ]
+      },
+      "why": "„Under” znaczy „pod”. „On” znaczy „na”."
+    },
+    {
+      "id": "club-u13-one",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "gap",
+      "scene": "One table in the kitchen.",
+      "scenePl": "W kuchni stoi jeden stół.",
+      "en": "Is there a table in the kitchen?",
+      "pl": "Czy w kuchni jest stół?",
+      "gap": {
+        "q": "___ there a table in the kitchen?",
+        "a": "Is",
+        "options": [
+          "Is",
+          "Are",
+          "Do"
+        ]
+      },
+      "why": "Pytasz o jeden stół. Zacznij od „Is there”."
+    },
+    {
+      "id": "club-u13-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "order",
+      "scene": "Yes, there’s a cat.",
+      "scenePl": "Tak, jest tu kot. Zapytaj, czy jest tu kot.",
+      "en": "Is there a cat?",
+      "pl": "Czy jest tu kot?",
+      "gap": {
+        "q": "Is ___ a cat?",
+        "a": "there",
+        "options": [
+          "there",
+          "they",
+          "you"
+        ]
+      },
+      "why": "Zacznij od „Is there”. Potem dodaj „a cat”."
+    },
+    {
+      "id": "club-u13-many",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "gap",
+      "scene": "Two chairs in the kitchen.",
+      "scenePl": "W kuchni stoją dwa krzesła.",
+      "en": "Are there any chairs in the kitchen?",
+      "pl": "Czy w kuchni są jakieś krzesła?",
+      "gap": {
+        "q": "Are there ___ chairs in the kitchen?",
+        "a": "any",
+        "options": [
+          "any",
+          "a",
+          "an"
+        ]
+      },
+      "why": "„Any chairs” to „jakieś krzesła”. O jedno zapytasz „Is there a chair?”."
+    },
+    {
+      "id": "club-u13-in",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "spell",
+      "scene": "The cat is inside the box.",
+      "scenePl": "Kot siedzi w środku pudełka.",
+      "en": "It’s in the box.",
+      "pl": "Jest w pudełku.",
+      "gap": {
+        "q": "It’s ___ the box.",
+        "a": "in",
+        "options": [
+          "in",
+          "on",
+          "under"
+        ]
+      },
+      "why": "Gdy kot jest w środku, użyj „in”."
+    },
+    {
+      "id": "club-u13-find",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "gap",
+      "scene": "The box is on the bed. The cat is in the box. The ball is under the bed. What’s on the bed?",
+      "scenePl": "Pudełko leży na łóżku. Kot jest w pudełku. Piłka jest pod łóżkiem. Co leży na łóżku?",
+      "en": "The box.",
+      "pl": "Pudełko.",
+      "gap": {
+        "q": "___",
+        "a": "The box.",
+        "options": [
+          "The box.",
+          "The ball.",
+          "The table."
+        ]
+      },
+      "why": "Zwróć uwagę na „on the bed”. Piłka jest pod łóżkiem, czyli „under the bed”."
+    },
+    {
+      "id": "club-u13-location",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "order",
+      "scene": "Where’s the ball?  •  ↓ table",
+      "scenePl": "Gdzie jest piłka? Jest pod stołem.",
+      "en": "It’s under the table.",
+      "pl": "Jest pod stołem.",
+      "gap": {
+        "q": "It’s ___ the table.",
+        "a": "under",
+        "options": [
+          "under",
+          "in",
+          "on"
+        ]
+      },
+      "why": "Najpierw „It’s”, potem „under”, a na końcu „the table”."
+    },
+    {
+      "id": "club-u13-last",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "kind": "spell",
+      "scene": "Two chairs. No cats. Are there any cats in the kitchen?",
+      "scenePl": "Dwa krzesła. Ani jednego kota. Czy w kuchni są jakieś koty?",
+      "en": "No, there aren’t.",
+      "pl": "Nie, nie ma.",
+      "gap": {
+        "q": "No, there ___.",
+        "a": "aren’t",
+        "options": [
+          "aren’t",
+          "isn’t",
+          "are"
+        ]
+      },
+      "why": "Pytanie zaczyna się od „Are there”. Zaprzecz słowami „No, there aren’t”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Where’s the cat?",
+    "goal": "Find the cat before the game.",
+    "goalPl": "Znajdź kota, zanim zacznie się mecz.",
+    "model": [
+      {
+        "en": "Is there a cat in the kitchen?",
+        "pl": "Czy w kuchni jest kot?"
+      },
+      {
+        "en": "Yes, there is.",
+        "pl": "Tak."
+      },
+      {
+        "en": "Where is it?",
+        "pl": "Gdzie jest?"
+      },
+      {
+        "en": "It’s under the table.",
+        "pl": "Pod stołem."
+      }
+    ],
+    "words": [
+      {
+        "en": "kitchen",
+        "pl": "kuchnia"
+      },
+      {
+        "en": "table",
+        "pl": "stół"
+      },
+      {
+        "en": "box",
+        "pl": "pudełko"
+      },
+      {
+        "en": "in",
+        "pl": "w środku"
+      },
+      {
+        "en": "on",
+        "pl": "na"
+      },
+      {
+        "en": "under",
+        "pl": "pod"
+      }
+    ],
+    "tip": "Wyobraź sobie pudełko. Kot może siedzieć w środku (in), na nim (on) albo pod nim (under).",
+    "say": "Hide a ball. Is it in a box? Where is it?",
+    "example": "No, it isn’t. It’s under the chair.",
+    "sayPl": "Schowaj piłkę. Jest w pudełku? Powiedz, gdzie jest."
+  }
+}

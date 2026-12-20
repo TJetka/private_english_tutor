@@ -6,13 +6,12 @@
     27
   ],
   "provenance": {
-    "preparedOn": "2026-09-27",
-    "preparedFromGit": "59257ca",
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original practice adapted to the learning objectives of the supplied book; no page scans or recordings distributed.",
-    "reviewStatus": "parent-approved",
-    "approvedOn": "2026-09-28"
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
   },
   "grammar": "Let’s + czynność to zaproszenie do wspólnego działania: Let’s count. Przy więcej niż jednej rzeczy do wielu rzeczowników dodajemy -s: one book, two books. To reguła dla tych przykładów; nie wszystkie rzeczowniki tworzą liczbę mnogą tak samo.",
   "items": [
@@ -304,6 +303,223 @@
           "one"
         ]
       }
+    },
+    {
+      "id": "club-u03-invite",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "listen",
+      "scene": "Let’s count!",
+      "scenePl": "Policzmy!",
+      "en": "One, two, three!",
+      "pl": "Jeden, dwa, trzy!",
+      "gap": {
+        "q": "___",
+        "a": "One, two, three!",
+        "options": [
+          "One, two, three!",
+          "Hi, I’m Leo.",
+          "Open your book."
+        ]
+      },
+      "why": "„Count” znaczy „liczyć”. W odpowiedzi możesz zacząć liczyć."
+    },
+    {
+      "id": "club-u03-many",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "gap",
+      "scene": "One player. Two …",
+      "scenePl": "Jeden gracz. Dwóch…",
+      "en": "Two players.",
+      "pl": "Dwóch graczy.",
+      "gap": {
+        "q": "Two ___.",
+        "a": "players",
+        "options": [
+          "players",
+          "player",
+          "play"
+        ]
+      },
+      "why": "Gdy graczy jest kilku, do „player” dodaj „s”."
+    },
+    {
+      "id": "club-u03-draw",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "order",
+      "scene": "A book and a pencil.",
+      "scenePl": "Książka i ołówek. Zaproponuj, żeby razem narysować książkę.",
+      "en": "Let’s draw a book.",
+      "pl": "Narysujmy książkę.",
+      "gap": {
+        "q": "Let’s ___ a book.",
+        "a": "draw",
+        "options": [
+          "draw",
+          "draws",
+          "drawing"
+        ]
+      },
+      "why": "Po „Let’s” wystarczy „draw”. Dodaj, co chcecie narysować."
+    },
+    {
+      "id": "club-u03-total",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "gap",
+      "scene": "6 + 6 = ?",
+      "scenePl": "Sześć plus sześć. Ile to razem?",
+      "en": "Twelve.",
+      "pl": "Dwanaście.",
+      "gap": {
+        "q": "___.",
+        "a": "Twelve",
+        "options": [
+          "Twelve",
+          "Eleven",
+          "Twenty"
+        ]
+      },
+      "why": "Dwanaście to „twelve”. Podobne „twenty” znaczy dwadzieścia."
+    },
+    {
+      "id": "club-u03-read",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "spell",
+      "scene": "Open your book. It’s story time!",
+      "scenePl": "Otwórz książkę. Czas na opowieść! Zaproponuj wspólne czytanie.",
+      "en": "Let’s read.",
+      "pl": "Poczytajmy.",
+      "gap": {
+        "q": "Let’s ___.",
+        "a": "read",
+        "options": [
+          "read",
+          "reads",
+          "reading"
+        ]
+      },
+      "why": "Do czytania zaprosisz kogoś słowami „Let’s read”."
+    },
+    {
+      "id": "club-u03-bench",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "gap",
+      "scene": "Ten players here. Two more there. How many players?",
+      "scenePl": "Tu jest dziesięciu graczy, a tam jeszcze dwóch. Ilu jest razem?",
+      "en": "Twelve players.",
+      "pl": "Dwunastu graczy.",
+      "gap": {
+        "q": "___",
+        "a": "Twelve players.",
+        "options": [
+          "Twelve players.",
+          "Ten players.",
+          "Eleven players."
+        ]
+      },
+      "why": "„Two more” to jeszcze dwóch. Razem jest dwunastu graczy."
+    },
+    {
+      "id": "club-u03-count",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "order",
+      "scene": "How many books?",
+      "scenePl": "Ile książek? Zaproponuj, żeby je policzyć.",
+      "en": "Let’s count the books.",
+      "pl": "Policzmy książki.",
+      "gap": {
+        "q": "Let’s ___ the books.",
+        "a": "count",
+        "options": [
+          "count",
+          "counts",
+          "counting"
+        ]
+      },
+      "why": "Najpierw zaproponuj „Let’s count”. Potem dodaj „the books”."
+    },
+    {
+      "id": "club-u03-score",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "team-count",
+      "kind": "spell",
+      "scene": "10 + 10 = ?",
+      "scenePl": "Dziesięć plus dziesięć. Zapisz wynik po angielsku.",
+      "en": "Twenty.",
+      "pl": "Dwadzieścia.",
+      "gap": {
+        "q": "___.",
+        "a": "Twenty",
+        "options": [
+          "Twenty",
+          "Twelve",
+          "Ten"
+        ]
+      },
+      "why": "Dwadzieścia to „twenty”. Na końcu słychać „ti”, ale piszemy „ty”."
     }
-  ]
+  ],
+  "lesson": {
+    "title": "Let’s play!",
+    "goal": "Count the team.",
+    "goalPl": "Policz, ilu graczy jest na boisku.",
+    "model": [
+      {
+        "en": "Let’s play!",
+        "pl": "Zagrajmy!"
+      },
+      {
+        "en": "How many players?",
+        "pl": "Ilu graczy?"
+      },
+      {
+        "en": "Let’s count. Eleven players!",
+        "pl": "Policzmy. Jedenastu graczy!"
+      }
+    ],
+    "words": [
+      {
+        "en": "player",
+        "pl": "gracz"
+      },
+      {
+        "en": "draw",
+        "pl": "rysować"
+      },
+      {
+        "en": "read",
+        "pl": "czytać"
+      },
+      {
+        "en": "eleven",
+        "pl": "jedenaście"
+      },
+      {
+        "en": "twelve",
+        "pl": "dwanaście"
+      },
+      {
+        "en": "twenty",
+        "pl": "dwadzieścia"
+      }
+    ],
+    "tip": "„Let’s” znaczy, że robimy coś razem. Jeden gracz to „one player”, a dwóch to „two players”. Słyszysz „s” na końcu?",
+    "say": "You have ten players. One more joins. How many players?",
+    "example": "Eleven players. Let’s play!",
+    "sayPl": "Masz dziesięciu graczy. Dochodzi jeszcze jeden. Ilu was teraz jest?"
+  }
 }

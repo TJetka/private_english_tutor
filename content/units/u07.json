@@ -1,0 +1,239 @@
+{
+  "id": "u07",
+  "title": "My room",
+  "pages": [
+    58,
+    67
+  ],
+  "items": [
+    {
+      "id": "club-u07-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "listen",
+      "scene": "Do you have a lamp?",
+      "scenePl": "Masz lampkę?",
+      "en": "Yes, I do.",
+      "pl": "Tak, mam.",
+      "gap": {
+        "q": "___",
+        "a": "Yes, I do.",
+        "options": [
+          "Yes, I do.",
+          "Yes, I am.",
+          "Yes, it is."
+        ]
+      },
+      "why": "Słyszysz „Do you…?” W krótkiej odpowiedzi też użyj „do”."
+    },
+    {
+      "id": "club-u07-desk",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "gap",
+      "scene": "One desk, two chairs.",
+      "scenePl": "Jedno biurko i dwa krzesła.",
+      "en": "I have a desk.",
+      "pl": "Mam biurko.",
+      "gap": {
+        "q": "I ___ a desk.",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "am"
+        ]
+      },
+      "why": "Kiedy mówisz o sobie, po „I” użyj „have”."
+    },
+    {
+      "id": "club-u07-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "order",
+      "scene": "Yes, I have a bed.",
+      "scenePl": "Tak, mam łóżko. Zapytaj o nie.",
+      "en": "Do you have a bed?",
+      "pl": "Masz łóżko?",
+      "gap": {
+        "q": "Do you ___ a bed?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "are"
+        ]
+      },
+      "why": "Zacznij od „Do you have”. Potem dodaj „a bed”."
+    },
+    {
+      "id": "club-u07-none",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "gap",
+      "scene": "Do you have a computer?  •  No",
+      "scenePl": "Masz komputer? Odpowiedz przecząco.",
+      "en": "No, I don’t.",
+      "pl": "Nie, nie mam.",
+      "gap": {
+        "q": "No, I ___.",
+        "a": "don’t",
+        "options": [
+          "don’t",
+          "do",
+          "am"
+        ]
+      },
+      "why": "„No” łączy się tu z „I don’t”."
+    },
+    {
+      "id": "club-u07-pair",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "spell",
+      "scene": "One chair. Two …",
+      "scenePl": "Jedno krzesło. Dwa…",
+      "en": "I have two chairs.",
+      "pl": "Mam dwa krzesła.",
+      "gap": {
+        "q": "I have two ___.",
+        "a": "chairs",
+        "options": [
+          "chairs",
+          "chair",
+          "desk"
+        ]
+      },
+      "why": "Do „chair” dodaj „s”, bo są dwa krzesła."
+    },
+    {
+      "id": "club-u07-room",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "gap",
+      "scene": "Room A has one chair. Room B has two. Both players need a chair. Which room?",
+      "scenePl": "W pokoju A jest jedno krzesło, w B dwa. Każdy z dwóch graczy potrzebuje krzesła. Który pokój wybierzesz?",
+      "en": "Room B.",
+      "pl": "Pokój B.",
+      "gap": {
+        "q": "___",
+        "a": "Room B.",
+        "options": [
+          "Room B.",
+          "Room A.",
+          "Both rooms."
+        ]
+      },
+      "why": "Każdy gracz potrzebuje krzesła. Dwa są tylko w pokoju B."
+    },
+    {
+      "id": "club-u07-negative",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "order",
+      "scene": "Do you have a lamp?  •  No",
+      "scenePl": "Masz lampkę? Odpowiedz całym zdaniem, że nie masz.",
+      "en": "I don’t have a lamp.",
+      "pl": "Nie mam lampki.",
+      "gap": {
+        "q": "I ___ have a lamp.",
+        "a": "don’t",
+        "options": [
+          "don’t",
+          "doesn’t",
+          "isn’t"
+        ]
+      },
+      "why": "Wstaw „don’t” między „I” a „have”."
+    },
+    {
+      "id": "club-u07-question",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "room",
+      "kind": "spell",
+      "scene": "I have a desk. And you?",
+      "scenePl": "Mam biurko. A ty? Zacznij pytanie.",
+      "en": "Do you have a desk?",
+      "pl": "Masz biurko?",
+      "gap": {
+        "q": "___ you have a desk?",
+        "a": "Do",
+        "options": [
+          "Do",
+          "Does",
+          "Are"
+        ]
+      },
+      "why": "Gdy pytasz „Masz…?”, zacznij od „Do you have”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "My room",
+    "goal": "Find a room for two players.",
+    "goalPl": "Znajdź pokój dla dwóch graczy.",
+    "model": [
+      {
+        "en": "Do you have a desk?",
+        "pl": "Masz biurko?"
+      },
+      {
+        "en": "Yes, I do. I have two chairs, too.",
+        "pl": "Tak. Mam też dwa krzesła."
+      },
+      {
+        "en": "Do you have a computer?",
+        "pl": "Masz komputer?"
+      },
+      {
+        "en": "No, I don’t.",
+        "pl": "Nie."
+      }
+    ],
+    "words": [
+      {
+        "en": "desk",
+        "pl": "biurko"
+      },
+      {
+        "en": "chair",
+        "pl": "krzesło"
+      },
+      {
+        "en": "bed",
+        "pl": "łóżko"
+      },
+      {
+        "en": "lamp",
+        "pl": "lampka"
+      },
+      {
+        "en": "computer",
+        "pl": "komputer"
+      },
+      {
+        "en": "room",
+        "pl": "pokój"
+      }
+    ],
+    "tip": "„I have” znaczy „mam”. Gdy czegoś nie masz, dodaj „don’t” przed „have”. Krótka odpowiedź też wystarczy.",
+    "say": "Do you have a desk? What else do you have?",
+    "example": "Yes, I do. I have a lamp, too.",
+    "sayPl": "Masz biurko? Co jeszcze masz w pokoju? Możesz też opisać pokój z gry."
+  }
+}

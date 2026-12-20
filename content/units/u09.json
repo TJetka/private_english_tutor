@@ -1,0 +1,239 @@
+{
+  "id": "u09",
+  "title": "At the fair",
+  "pages": [
+    70,
+    77
+  ],
+  "items": [
+    {
+      "id": "club-u09-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "listen",
+      "scene": "We’re thirsty!",
+      "scenePl": "Chce nam się pić!",
+      "en": "Water?",
+      "pl": "Może wody?",
+      "gap": {
+        "q": "___",
+        "a": "Water?",
+        "options": [
+          "Water?",
+          "A book?",
+          "A chair?"
+        ]
+      },
+      "why": "„Thirsty” znaczy, że chce się pić. Zaproponuj wodę."
+    },
+    {
+      "id": "club-u09-we",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "gap",
+      "scene": "Mia and I are happy.",
+      "scenePl": "Mia i ja się cieszymy.",
+      "en": "We’re happy.",
+      "pl": "Cieszymy się.",
+      "gap": {
+        "q": "___ happy.",
+        "a": "We’re",
+        "options": [
+          "We’re",
+          "They’re",
+          "She’s"
+        ]
+      },
+      "why": "Ty też jesteś w tej grupie, więc użyj „we”."
+    },
+    {
+      "id": "club-u09-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "order",
+      "scene": "Yes, they are. They want food.",
+      "scenePl": "Tak, chcą coś zjeść. Zapytaj, czy są głodni.",
+      "en": "Are they hungry?",
+      "pl": "Czy oni są głodni?",
+      "gap": {
+        "q": "Are they ___?",
+        "a": "hungry",
+        "options": [
+          "hungry",
+          "hunger",
+          "eat"
+        ]
+      },
+      "why": "Zacznij od „Are they”. Na końcu dodaj „hungry”."
+    },
+    {
+      "id": "club-u09-group",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "gap",
+      "scene": "Are you two scared?  •  Yes",
+      "scenePl": "Czy oboje się boicie? Odpowiedz za was dwoje.",
+      "en": "Yes, we are.",
+      "pl": "Tak, boimy się.",
+      "gap": {
+        "q": "Yes, ___ are.",
+        "a": "we",
+        "options": [
+          "we",
+          "they",
+          "I"
+        ]
+      },
+      "why": "Mówisz za was dwoje. „We” znaczy „my”."
+    },
+    {
+      "id": "club-u09-rest",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "spell",
+      "scene": "We need a rest.",
+      "scenePl": "Musimy odpocząć.",
+      "en": "We’re tired.",
+      "pl": "Jesteśmy zmęczeni.",
+      "gap": {
+        "q": "We’re ___.",
+        "a": "tired",
+        "options": [
+          "tired",
+          "happy",
+          "hungry"
+        ]
+      },
+      "why": "Gdy potrzebujesz odpoczynku, możesz powiedzieć „I’m tired”."
+    },
+    {
+      "id": "club-u09-who",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "gap",
+      "scene": "Jo and Sam need water. Mia and Leo want food. Who’s hungry?",
+      "scenePl": "Jo i Sam potrzebują wody. Mia i Leo chcą coś zjeść. Kto jest głodny?",
+      "en": "Mia and Leo.",
+      "pl": "Mia i Leo.",
+      "gap": {
+        "q": "___",
+        "a": "Mia and Leo.",
+        "options": [
+          "Mia and Leo.",
+          "Jo and Sam.",
+          "Jo and Leo."
+        ]
+      },
+      "why": "„Want food” znaczy „chcą coś zjeść”. Sprawdź drugie zdanie."
+    },
+    {
+      "id": "club-u09-reply",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "order",
+      "scene": "Are they tired?  •  No",
+      "scenePl": "Czy są zmęczeni? Zaprzecz.",
+      "en": "No, they aren’t.",
+      "pl": "Nie, nie są.",
+      "gap": {
+        "q": "No, they ___.",
+        "a": "aren’t",
+        "options": [
+          "aren’t",
+          "are",
+          "isn’t"
+        ]
+      },
+      "why": "Po „No” powiedz „they aren’t”. Przecinek podpowie, od czego zacząć."
+    },
+    {
+      "id": "club-u09-drink",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "kind": "spell",
+      "scene": "We need water, please!",
+      "scenePl": "Poprosimy o wodę!",
+      "en": "We’re thirsty.",
+      "pl": "Chce nam się pić.",
+      "gap": {
+        "q": "We’re ___.",
+        "a": "thirsty",
+        "options": [
+          "thirsty",
+          "tired",
+          "hungry"
+        ]
+      },
+      "why": "„Thirsty” znaczy, że chce się pić. Po „th” wpisz „ir”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "At the fair",
+    "goal": "Check on your friends.",
+    "goalPl": "Sprawdź, jak się czują znajomi w wesołym miasteczku.",
+    "model": [
+      {
+        "en": "Are you tired?",
+        "pl": "Jesteście zmęczeni?"
+      },
+      {
+        "en": "No, we aren’t. We’re thirsty.",
+        "pl": "Nie. Chce nam się pić."
+      },
+      {
+        "en": "Are they hungry?",
+        "pl": "Czy oni są głodni?"
+      },
+      {
+        "en": "Yes, they are.",
+        "pl": "Tak."
+      }
+    ],
+    "words": [
+      {
+        "en": "tired",
+        "pl": "zmęczony"
+      },
+      {
+        "en": "thirsty",
+        "pl": "spragniony"
+      },
+      {
+        "en": "hungry",
+        "pl": "głodny"
+      },
+      {
+        "en": "scared",
+        "pl": "przestraszony"
+      },
+      {
+        "en": "happy",
+        "pl": "szczęśliwy"
+      },
+      {
+        "en": "water",
+        "pl": "woda"
+      }
+    ],
+    "tip": "Gdy mówisz o swojej grupie, użyj „we’re”. O drugiej grupie powiedz „they’re”.",
+    "say": "Your team wants water. Are you hungry?",
+    "example": "No, we aren’t. We’re thirsty.",
+    "sayPl": "Twoja drużyna chce się napić. Ktoś pyta, czy jesteście głodni. Odpowiedz za całą drużynę."
+  }
+}

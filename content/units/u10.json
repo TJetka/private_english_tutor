@@ -1,0 +1,235 @@
+{
+  "id": "u10",
+  "title": "Whose pet?",
+  "pages": [
+    78,
+    87
+  ],
+  "items": [
+    {
+      "id": "club-u10-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "listen",
+      "scene": "Does Mia have a cat?",
+      "scenePl": "Czy Mia ma kota?",
+      "en": "Yes, she does.",
+      "pl": "Tak, ma.",
+      "gap": {
+        "q": "___",
+        "a": "Yes, she does.",
+        "options": [
+          "Yes, she does.",
+          "Yes, she do.",
+          "Yes, I am."
+        ]
+      },
+      "why": "Na „Does Mia…?” możesz krótko odpowiedzieć „Yes, she does”."
+    },
+    {
+      "id": "club-u10-one",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "gap",
+      "scene": "I have a dog. Mia has one, too.",
+      "scenePl": "Mam psa. Mia też ma psa.",
+      "en": "Mia has a dog.",
+      "pl": "Mia ma psa.",
+      "gap": {
+        "q": "Mia ___ a dog.",
+        "a": "has",
+        "options": [
+          "has",
+          "have",
+          "is"
+        ]
+      },
+      "why": "Mówisz o Mii. Powiedz „Mia has”, tak jak „she has”."
+    },
+    {
+      "id": "club-u10-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "order",
+      "scene": "Yes, Leo has a rabbit.",
+      "scenePl": "Tak, Leo ma królika. Zapytaj o to.",
+      "en": "Does Leo have a rabbit?",
+      "pl": "Czy Leo ma królika?",
+      "gap": {
+        "q": "Does Leo ___ a rabbit?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "having"
+        ]
+      },
+      "why": "„Does” jest na początku pytania. Po imieniu wraca „have”."
+    },
+    {
+      "id": "club-u10-no",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "gap",
+      "scene": "Does he have a mouse?  •  No",
+      "scenePl": "Czy ma mysz? Odpowiedz przecząco.",
+      "en": "No, he doesn’t.",
+      "pl": "Nie, nie ma.",
+      "gap": {
+        "q": "No, he ___.",
+        "a": "doesn’t",
+        "options": [
+          "doesn’t",
+          "don’t",
+          "does"
+        ]
+      },
+      "why": "Po „he” w tej odpowiedzi pasuje „doesn’t”."
+    },
+    {
+      "id": "club-u10-verb",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "spell",
+      "scene": "She has a dog. And a cat?",
+      "scenePl": "Ma psa. A kota?",
+      "en": "Does she have a cat?",
+      "pl": "Czy ona ma kota?",
+      "gap": {
+        "q": "Does she ___ a cat?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "having"
+        ]
+      },
+      "why": "Jeśli w pytaniu jest już „Does”, wybierz „have”."
+    },
+    {
+      "id": "club-u10-owner",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "gap",
+      "scene": "Sam has a big dog. Jo has a small rabbit. Mia has a mouse. Who has the rabbit?",
+      "scenePl": "Sam ma dużego psa, Jo małego królika, a Mia mysz. Kto ma królika?",
+      "en": "Jo.",
+      "pl": "Jo.",
+      "gap": {
+        "q": "___",
+        "a": "Jo.",
+        "options": [
+          "Jo.",
+          "Mia.",
+          "Sam."
+        ]
+      },
+      "why": "Szukaj słowa „rabbit”. Jest w zdaniu o Jo."
+    },
+    {
+      "id": "club-u10-swap",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "order",
+      "scene": "Mia has a cat. And a dog?",
+      "scenePl": "Mia ma kota. Zapytaj, czy ma też psa.",
+      "en": "Does Mia have a dog?",
+      "pl": "Czy Mia ma psa?",
+      "gap": {
+        "q": "Does Mia ___ a dog?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "having"
+        ]
+      },
+      "why": "Zacznij od „Does Mia”. Potem dodaj „have a dog”."
+    },
+    {
+      "id": "club-u10-two",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "pets",
+      "kind": "spell",
+      "scene": "Leo has a dog. Mia has a dog, too.",
+      "scenePl": "Leo ma psa. Mia też ma psa.",
+      "en": "Leo and Mia have two dogs.",
+      "pl": "Leo i Mia mają dwa psy.",
+      "gap": {
+        "q": "Leo and Mia ___ two dogs.",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "does"
+        ]
+      },
+      "why": "Leo i Mia to dwie osoby. Powiedz „they have”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "8950280",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Whose pet?",
+    "goal": "Find the rabbit’s owner.",
+    "goalPl": "Dowiedz się, do kogo należy królik.",
+    "model": [
+      {
+        "en": "I have a dog. Mia has a cat.",
+        "pl": "Mam psa. Mia ma kota."
+      },
+      {
+        "en": "Does Leo have a rabbit?",
+        "pl": "Czy Leo ma królika?"
+      },
+      {
+        "en": "Yes, he does.",
+        "pl": "Tak, ma."
+      }
+    ],
+    "words": [
+      {
+        "en": "dog",
+        "pl": "pies"
+      },
+      {
+        "en": "cat",
+        "pl": "kot"
+      },
+      {
+        "en": "rabbit",
+        "pl": "królik"
+      },
+      {
+        "en": "mouse",
+        "pl": "mysz"
+      },
+      {
+        "en": "big",
+        "pl": "duży"
+      },
+      {
+        "en": "small",
+        "pl": "mały"
+      }
+    ],
+    "tip": "„Mia has a cat”. Gdy zaczniesz pytanie od „Does”, użyj „have”. Posłuchaj obu zdań.",
+    "say": "Sam has a dog. Does Sam have a rabbit? Ask about the dog.",
+    "example": "No, he doesn’t. Does Sam have a dog?",
+    "sayPl": "Sam ma psa. Odpowiedz, czy ma królika, a potem zapytaj o psa."
+  }
+}
