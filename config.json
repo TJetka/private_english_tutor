@@ -1,7 +1,7 @@
 {
-  "appVersion": "2.1.0",
+  "appVersion": "2.2.0-review.1",
   "syncUrl": "",
   "pilotSyncUrl": "https://eng-sync.t-jetka.workers.dev",
-  "familyLogUrl": "https://eng-sync.t-jetka.workers.dev",
-  "releaseStatus": "approved"
+  "familyLogUrl": "",
+  "releaseStatus": "parent-review-required"
 }

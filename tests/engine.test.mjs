@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildSession,
+  matchPair,
+  validPractice,
   activities,
   addPracticeTime,
   weekFor,
@@ -74,60 +76,107 @@ test("12 lessons have complete models and reconstructable answers, with all 80 p
   activities(bad.units[1])[0].en = "Something else.";
   assert.throws(() => validateCourse(bad), /Invalid gap/);
 });
-test("jumping directly into any lesson starts there and never creates earlier history", () => {
+test("every full lesson keeps 14 core questions and a distinct three-to-five word warm-up", () => {
   for (const [index, unit] of course.units.entries()) {
-    const events = {};
-    const tasks = buildSession(course, events, unit.id, {
-      today,
+    const { list, practice } = buildSession(course, unit.id, {
       random: seededRandom(),
     });
     const core = activities(unit);
-    assert.equal(tasks[0], core[0]);
-    assert.deepEqual(
-      tasks.filter((i) => core.includes(i)),
-      core,
+    assert.deepEqual(list, core);
+    assert.equal(list.length, 14);
+    assert.ok(validPractice(course, unit, practice));
+    const { recap, order } = practice;
+    assert.equal(recap.length, [0, 3, 3, 3, 4, 5, 5, 5, 5, 5, 5, 5][index]);
+    assert.equal(new Set(recap.map((q) => q.unitId)).size, Math.min(index, 5));
+    assert.equal(
+      new Set(recap.map((q) => q.unitId + q.answer)).size,
+      recap.length,
     );
-    assert.equal(tasks.length, 14 + Number(index > 0));
-    if (index)
-      assert.ok(activities(course.units[index - 1]).includes(tasks[6]));
-    assert.deepEqual(events, {});
-    assert.deepEqual(
-      buildSession(course, events, unit.id, { challenge: true }),
-      core.slice(-3),
-    );
+    for (const q of recap) {
+      const prior = course.units.slice(0, index).find((u) => u.id === q.unitId);
+      assert.ok(prior);
+      assert.equal(q.options.length, 3);
+      assert.ok(q.options.includes(q.answer));
+      assert.equal(
+        new Set(q.options.map((i) => prior.lesson.words[i].pl)).size,
+        3,
+      );
+    }
+    assert.equal(order.length, unit.lesson.words.length);
+    assert.ok(order.every((id, i) => i !== id));
+    assert.deepEqual(buildSession(course, unit.id, { challenge: true }), {
+      list: core.slice(-3),
+    });
   }
-  assert.throws(() => buildSession(course, {}, "bad-id"));
+  assert.throws(() => buildSession(course, "bad-id"));
   assert.equal(weekFor(course, "u04"), 5);
   assert.equal(eligibleItems(course, 4).filter((i) => !i.kind).length, 80);
 });
-test("an overdue backlog cannot replace the current topic or exceed two recap questions", () => {
-  const past = course.units.slice(0, 8).flatMap(activities);
-  const old = mapEvents(
-    past.map((i) =>
-      attempt({ itemId: i.id, day: "2026-09-10", at: "2026-09-10T09:00:00Z" }),
-    ),
+
+test("lesson 6 samples 1 through 5, and lesson 12 can draw from all eleven earlier lessons", () => {
+  const questions = (unitId, seed) =>
+    buildSession(course, unitId, { random: seededRandom(seed) }).practice.recap;
+  assert.deepEqual(
+    questions("u06", 42)
+      .map((q) => q.unitId)
+      .sort(),
+    ["u01", "u02", "u03", "u04", "u05"],
   );
-  const list = buildSession(course, old, "u10", {
-    today,
-    random: seededRandom(),
-  });
-  assert.equal(list.length, 16);
-  assert.equal(list.filter((i) => past.includes(i)).length, 2);
-  assert.equal(new Set(list).size, list.length);
-  assert.equal(list.filter((i) => i.id.startsWith("club-u10")).length, 14);
+  assert.deepEqual(questions("u06", 42), questions("u06", 42));
+  assert.notDeepEqual(questions("u06", 42), questions("u06", 77));
+  const sources = new Set();
+  for (let seed = 1; seed <= 40; seed++)
+    for (const q of questions("u13", seed)) sources.add(q.unitId);
+  assert.deepEqual(
+    sources,
+    new Set(course.units.slice(0, -1).map((u) => u.id)),
+  );
 });
-test("a fresh success is not repeated as filler; a missed item comes back when due", () => {
-  const target = activities(course.units[0])[4];
-  const events = mapEvents([attempt({ itemId: target.id, correct: false })]);
-  for (const [day, count] of [
-    [today, 0],
-    ["2026-09-29", 1],
-  ]) {
-    const tasks = buildSession(course, events, "u07", {
-      today: day,
+
+test("matching keeps every word on one board, retries safely and survives a reload", () => {
+  for (const unit of course.units) {
+    const { practice } = buildSession(course, unit.id, {
       random: seededRandom(),
     });
-    assert.equal(tasks.filter((t) => t.id === target.id).length, count);
+    let board = { ...practice, matching: true, cursor: practice.recap.length };
+    assert.equal(matchPair(board, 0, 1), board);
+    assert.equal(matchPair(board, -1, -1), board);
+    for (const i of practice.order) {
+      board = JSON.parse(JSON.stringify(matchPair(board, i, i)));
+      assert.ok(validPractice(course, unit, board));
+      assert.equal(matchPair(board, i, i), board);
+      assert.ok(board.matched.every((id) => board.order[id] === id));
+    }
+    assert.equal(board.matched.length, unit.lesson.words.length);
+    assert.deepEqual(
+      board.order,
+      unit.lesson.words.map((_, i) => i),
+    );
+    assert.equal(practice.matched.length, 0);
+  }
+});
+
+test("a saved recap cannot restore later vocabulary or a corrupt board", () => {
+  const unit = course.units[5];
+  const { practice } = buildSession(course, unit.id, {
+    random: seededRandom(),
+  });
+  const checkpoint = { ...practice, cursor: 2, solved: true };
+  assert.ok(
+    validPractice(course, unit, JSON.parse(JSON.stringify(checkpoint))),
+  );
+  for (const change of [
+    (p) => (p.recap[0].unitId = "u06"),
+    (p) => (p.recap[0].options[0] = -1),
+    (p) => (p.recap[0] = null),
+    (p) => (p.cursor = 20),
+    (p) => (p.order[0] = p.order[1]),
+    (p) => (p.matched = [1]),
+    (p) => (p.matching = true),
+  ]) {
+    const damaged = structuredClone(checkpoint);
+    change(damaged);
+    assert.equal(validPractice(course, unit, damaged), false);
   }
 });
 test("logbook counts first answers, corrections, unresolved attempts and unfinished rounds separately", () => {
@@ -288,10 +337,7 @@ test("malformed events and invalid calendar dates fail validation", () => {
   assert.throws(() => validateEvent({ ...attempt(), id: "__proto__" }));
 });
 test("smoke: a lesson creates a reloadable logbook and an optional report", () => {
-  const list = buildSession(course, {}, "u01", {
-    today,
-    random: seededRandom(),
-  });
+  const { list } = buildSession(course, "u01", { random: seededRandom() });
   const events = mapEvents([
     ...list.map((i) => attempt({ itemId: i.id, unitId: "u01", kind: i.kind })),
     event("session", {
@@ -305,25 +351,6 @@ test("smoke: a lesson creates a reloadable logbook and an optional report", () =
   assert.equal(weeklyReport(course, reloaded, today).completedSessions, 1);
   assert.equal(logbook(reloaded)[0].independent, list.length);
   assert.equal(progress(reloaded, today).xp, list.length * 10);
-});
-test("missed and assisted work outranks equally due independent answers", () => {
-  const past = activities(course.units[0]);
-  const events = mapEvents(
-    past.map((i, index) =>
-      attempt({
-        day: "2026-09-20",
-        at: "2026-09-20T09:00:00Z",
-        itemId: i.id,
-        correct: index !== 2,
-        assisted: index === 4,
-      }),
-    ),
-  );
-  const list = buildSession(course, events, "u02", {
-    today,
-    random: seededRandom(),
-  });
-  assert.deepEqual(new Set(list.slice(6, 8)), new Set([past[2], past[4]]));
 });
 test("resume after a mistake, correction, and second miss never invents or loses answers", () => {
   const list = activities(course.units[5]);
@@ -394,7 +421,7 @@ test("teaching examples and highlights cover every stage and never change challe
     assert.ok(l.words.every((w) => w.example.en && w.example.pl));
     assert.ok(l.patterns.every((p) => p.en.includes(p.focus)));
     assert.ok(
-      buildSession(course, {}, unit.id, { challenge: true }).every(
+      buildSession(course, unit.id, { challenge: true }).list.every(
         (i) => !i.stage,
       ),
     );
@@ -402,6 +429,9 @@ test("teaching examples and highlights cover every stage and never change challe
   for (const change of [
     (l) => (l.patterns[0].focus = "absent"),
     (l) => delete l.words[0].example,
+    (l) => (l.words[0].pl = l.words[1].pl),
+    (l) => (l.words[0].en = l.words[1].en),
+    (l) => (l.words = l.words.slice(0, 2)),
   ]) {
     const broken = structuredClone(course);
     change(broken.units[0].lesson);

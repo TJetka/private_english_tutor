@@ -1,3 +1,4 @@
+import { bindMatching } from "./matching.mjs";
 import { familySummary, validToken } from "./family.mjs";
 import { familyEndpoint, parentLink, readParentLog } from "./parent-log.mjs";
 import {
@@ -6,6 +7,9 @@ import {
   activities,
   addPracticeTime,
   buildSession,
+  matchPair,
+  recapSize,
+  validPractice,
   localDay,
   logbook,
   lessonOverview,
@@ -230,12 +234,21 @@ function saved(u) {
     const draft = JSON.parse(localStorage.getItem(checkpoint(u)));
     if (
       !draft ||
-      ![course.version, "2026.12-lessons.1"].includes(draft.version) ||
+      ![course.version, "2026.12-lessons.1", "2026.12-lessons.2"].includes(
+        draft.version,
+      ) ||
       !Array.isArray(draft.ids) ||
       !/^[a-zA-Z0-9_-]{8,100}$/.test(draft.id) ||
       Object.values(events).some(
         (e) => e.sessionId === draft.id && e.type === "session" && e.completed,
       )
+    )
+      return;
+    const current = draft.version === course.version;
+    if (
+      current &&
+      !draft.challenge &&
+      !validPractice(course, u, draft.practice)
     )
       return;
     const pool = course.units.slice(0, number(u)).flatMap(activities);
@@ -245,7 +258,8 @@ function saved(u) {
       ...draft,
       list,
       unit: u,
-      legacy: draft.version !== course.version,
+      legacy: draft.version === "2026.12-lessons.1",
+      practice: current && !draft.challenge ? draft.practice : undefined,
     };
   } catch {
     return;
@@ -319,6 +333,8 @@ const stageNames = {
 function lesson(u) {
   const l = u.lesson,
     draft = saved(u);
+  const hasPractice = !draft || Boolean(draft.practice);
+  const recapCount = hasPractice ? recapSize(number(u) - 1) : 0;
   display(
     "lesson",
     `${back}
@@ -326,9 +342,10 @@ function lesson(u) {
     <h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${badge(u)}</div>
     <div class="line"><h2>Today’s lesson</h2>${help()}</div>
     <div id="polish" class="explain" lang="pl" hidden><strong>${esc(l.goalPl)}</strong>
-    <p>Najpierw poznasz słowa, posłuchasz rozmowy i zobaczysz, jak budować zdania. Na koniec spróbujesz powiedzieć coś samodzielnie.</p>
+    <p>${recapCount ? "Na rozgrzewkę przypomnisz sobie kilka słów. " : ""}Posłuchasz rozmowy i zobaczysz, jak budować zdania. ${hasPractice ? "Na koniec połączysz słowa z tłumaczeniami." : ""}</p>
     Krótkie wyzwanie to trzy pytania. W dzienniku zobaczysz je osobno.</div>
     <ol class="outline">
+      ${recapCount ? `<li><strong>Quick recap</strong>${recapCount} words from earlier lessons</li>` : ""}
       <li><strong>Words</strong>${esc(
         l.words
           .slice(0, 3)
@@ -338,6 +355,7 @@ function lesson(u) {
       <li><strong>Useful phrases</strong>${esc(l.model[0].en)}</li>
       <li><strong>Grammar</strong>${esc(l.patterns[0].en)}</li>
       <li><strong>Practice</strong>Listen, read, write and speak</li>
+      ${hasPractice ? `<li><strong>Word match</strong>Match all ${l.words.length} pairs</li>` : ""}
     </ol>
     <div class="actions">${
       draft
@@ -435,23 +453,170 @@ function teach(stage) {
   });
 }
 
+function recapQuestion() {
+  const p = round.practice;
+  const q = p.recap[p.cursor];
+  const source = findUnit(q.unitId),
+    words = source.lesson.words;
+  const word = words[q.answer];
+  const last = p.cursor === p.recap.length - 1;
+  display(
+    "task",
+    `<div class="study recap">
+    <div class="line"><strong>Quick recap</strong><span>${p.cursor + 1} / ${p.recap.length}</span></div>
+    <progress max="${p.recap.length}" value="${p.cursor + 1}" aria-label="Quick recap"></progress>
+    <div class="line"><h1>What does it mean?</h1>${help()}</div>
+    <p class="explain" id="polish" lang="pl" hidden>Wybierz polskie znaczenie. To rozgrzewka bez punktów.</p>
+    <div class="word-card tint-${number(source) % 4}">
+      <div class="kicker">${esc(label(source))}</div>
+      <div class="line"><strong>${esc(word.en)}</strong>${canSpeak() ? listen(word.en) : ""}</div>
+    </div>
+    <div id="recap-options" lang="pl">${q.options.map((id, i) => `<button class="choice" id="recap-${i}"><span>${"ABC"[i]}</span>${esc(words[id].pl)}</button>`).join("")}</div>
+    <button id="recap-hint" class="link">${icon("spark")} Hint</button>
+    <div id="recap-message" role="status"></div>
+    <button id="recap-next" class="primary" hidden>${last ? "Start learning" : "Next"} ${icon("next")}</button>
+    </div>`,
+  );
+  function feedback(wrong = false) {
+    el("recap-hint").hidden = p.solved || p.hint;
+    el("recap-next").hidden = !p.solved;
+    const example = word.example;
+    el("recap-message").innerHTML =
+      `<div class="feedback ${p.solved ? "good" : "fix"}">
+      <strong>${p.solved ? "That’s right!" : wrong ? "Try again" : "Example"}</strong>
+      <p>${esc(example.en)}</p><p lang="pl">${esc(example.pl)}</p>
+      ${canSpeak() ? listen(example.en) : ""}</div>`;
+    if (p.solved) {
+      q.options.forEach((value, i) => {
+        const button = el("recap-" + i);
+        button.disabled = true;
+        if (value === q.answer) {
+          button.classList.add("right-word");
+          button.querySelector("span").innerHTML = icon("check");
+        }
+      });
+      el("recap-next").focus();
+    }
+  }
+  q.options.forEach((value, i) =>
+    on("recap-" + i, () => {
+      if (p.solved) return;
+      p.solved = value === q.answer;
+      if (!p.solved) {
+        p.hint = true;
+        el("recap-" + i).classList.add("wrong-word");
+      }
+      savePoint();
+      feedback(!p.solved);
+    }),
+  );
+  on("recap-hint", () => {
+    p.hint = true;
+    savePoint();
+    feedback();
+  });
+  on("recap-next", () => {
+    if (!p.solved) return;
+    p.cursor++;
+    p.solved = false;
+    p.hint = false;
+    savePoint();
+    showStep();
+  });
+  if (p.hint || p.solved) feedback();
+}
+
+function wordBoard() {
+  const words = round.unit.lesson.words;
+  display(
+    "task",
+    `<div class="study matching">
+    <div class="line"><strong>Word match</strong><span id="pairs-count"></span></div>
+    <progress max="${words.length}" id="pairs-progress" aria-label="Matched pairs"></progress>
+    <h1>Match the words</h1>
+    <p class="pair-guide" lang="pl">Przeciągnij słowo na jego tłumaczenie albo dotknij obu słów po kolei.</p>
+    <div class="pair-columns" aria-hidden="true"><span>English</span><span lang="pl">Polski</span></div>
+    <div id="pair-board" role="group" aria-label="Match the words"></div>
+    <div id="pair-message" role="status"></div>
+    <button id="finish" class="primary" disabled>Finish lesson ${icon("check")}</button></div>`,
+  );
+  function tile(side, i, done) {
+    return `<button type="button" class="pair-word" lang="${side}" data-side="${side}" data-index="${i}" ${done ? "disabled" : 'aria-pressed="false"'}>${esc(words[i][side])}</button>`;
+  }
+  const note = el("pair-message");
+  function paint() {
+    const { matched, order } = round.practice;
+    const complete = matched.length === words.length;
+    el("pairs-count").textContent = matched.length + " / " + words.length;
+    el("pairs-progress").value = matched.length;
+    el("finish").disabled = !complete;
+    const board = el("pair-board");
+    board.innerHTML = order
+      .map((other, i) => {
+        const done = matched.includes(i);
+        return `<div class="pair-row ${done ? "paired" : ""}">${tile("en", i, done)}
+        <span aria-hidden="true">${done ? icon("check") : ""}</span>${tile("pl", other, done)}</div>`;
+      })
+      .join("");
+    if (complete) {
+      note.innerHTML = `<strong>All matched!</strong> <span lang="pl">Wszystkie słowa mają parę.</span>`;
+      el("finish").focus();
+    }
+  }
+  paint();
+  bindMatching(
+    el("pair-board"),
+    (en, pl) => {
+      const current = round.practice;
+      const next = matchPair(current, en, pl);
+      if (next === current) {
+        const example = words[en].example;
+        note.innerHTML = `<strong>Try again</strong> · ${esc(example.en)} <span lang="pl">${esc(example.pl)}</span> ${canSpeak() ? listen(example.en) : ""}`;
+        return;
+      }
+      round.practice = next;
+      savePoint();
+      note.innerHTML = `<strong>${esc(words[en].en)}</strong> · <span lang="pl">${esc(words[en].pl)}</span> ${canSpeak() ? listen(words[en].en) : ""}`;
+      paint();
+      el("pair-board")
+        .querySelector("button:enabled")
+        ?.focus({ preventScroll: true });
+    },
+    () => {
+      note.replaceChildren();
+    },
+  );
+  on("finish", () => {
+    if (round.practice.matched.length === words.length) return finish();
+  });
+}
+
 function speaking() {
   const l = round.unit.lesson;
   display(
     "task",
-    `<div class="study"><div class="kicker">One last thing</div><h1>Say it out loud</h1>
+    `<div class="study"><div class="kicker">Speaking</div><h1>Say it out loud</h1>
    <div class="speech"><p>${esc(l.say)}</p>${canSpeak() ? listen(l.say) : ""}
    <p class="explain" lang="pl">${esc(l.sayPl)}</p>
    <details><summary>Example</summary><p>${esc(l.example)}</p>${canSpeak() ? listen(l.example) : ""}</details></div>
    <p lang="pl">Nie nagrywamy głosu. To zadanie nie ma punktów.</p>
-   <button id="finish" class="primary">Finish lesson ${icon("check")}</button></div>`,
+   ${round.practice ? `<button id="to-match" class="primary">Word match ${icon("next")}</button>` : `<button id="finish" class="primary">Finish lesson ${icon("check")}</button>`}</div>`,
   );
+  on("to-match", () => {
+    round.practice.matching = true;
+    savePoint();
+    wordBoard();
+  });
   on("finish", finish);
 }
 
 function showStep() {
-  if (round.index === round.list.length)
-    return round.challenge || round.legacy ? finish() : speaking();
+  if (round.practice && round.practice.cursor < round.practice.recap.length)
+    return recapQuestion();
+  if (round.index === round.list.length) {
+    if (round.challenge || round.legacy) return finish();
+    return round.practice?.matching ? wordBoard() : speaking();
+  }
   const item = round.list[round.index];
   if (
     !round.challenge &&
@@ -513,7 +678,7 @@ async function players(after = home) {
 }
 
 async function start(unit, challenge) {
-  const list = buildSession(course, events, unit.id, { challenge });
+  const { list, practice } = buildSession(course, unit.id, { challenge });
   const id = uid();
   await record("plan", {
     week: weekFor(course, unit.id),
@@ -525,7 +690,7 @@ async function start(unit, challenge) {
     unitId: unit.id,
     challenge,
   });
-  resume({ id, unit, list, challenge, version: course.version });
+  resume({ id, unit, list, practice, challenge, version: course.version });
 }
 function tick() {
   if (!round) return;
@@ -551,6 +716,7 @@ function savePoint() {
       id,
       version: round.version,
       activeMs: round.activeMs,
+      practice: round.practice,
       taught: round.taught,
       word: round.word,
       ids: list.map((i) => i.id),
@@ -751,7 +917,7 @@ function question() {
 async function finish() {
   if (round.busy) return;
   round.busy = true;
-  const { unit, id, challenge } = round;
+  const { unit, id, challenge, practice } = round;
   tick();
   const durationMs = round.activeMs;
   try {
@@ -773,6 +939,7 @@ async function finish() {
     `<div class="topic tint-${number(unit) % 4}">
     <div><div class="kicker">${esc(label(unit))}</div><h1>${challenge ? "Challenge complete!" : "Lesson complete!"}</h1></div>${badge(unit)}</div>
     ${counts(row)}
+    ${practice ? `<p lang="pl">${practice.recap.length ? "Powtórka i łączenie w pary są" : "Łączenie w pary jest"} bez punktów.</p>` : ""}
     <p lang="pl" class="tip">${challenge ? "Wyzwanie" : "Lekcja"} · ${practiceTime(row.activeMs)} · Wynik jest już w dzienniku.</p>
     <div id="family-status" role="status" lang="pl"></div>
     <button class="link" id="open-log">${icon("book")} Logbook</button>
