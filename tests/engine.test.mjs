@@ -1,3 +1,4 @@
+import { familySummary, validSummary } from "../src/family.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -413,4 +414,39 @@ test("practice time ignores hidden intervals and caps idle time without enforcin
   assert.equal(addPracticeTime(1000, 0, 600000), 91000);
   assert.equal(addPracticeTime(900, 5000, 2000), 900);
   assert.equal(addPracticeTime(86400000, 0, 99), 86400000);
+});
+
+test("parent log exposes only the latest full result per lesson with bounded fields", () => {
+  const row = {
+    unitId: "u01",
+    day: "2026-12-20",
+    independent: 10,
+    helped: 3,
+    missed: 1,
+    total: 14,
+    activeMs: 610000,
+  };
+  const report = familySummary(loadCourse(), "Fox", [
+    { ...row, unitId: "u02", challenge: true, completed: true },
+    { ...row, unitId: "u03", completed: false },
+    {
+      ...row,
+      completed: true,
+      id: "private",
+      note: "private",
+      typed: "private",
+    },
+    { ...row, completed: true, day: "2026-12-19" },
+  ]);
+  assert.deepEqual(report, { alias: "Fox", rows: [row] });
+  assert.ok(validSummary(report));
+  const all = loadCourse().units.map(({ id }) => ({
+    ...row,
+    unitId: id,
+    completed: true,
+  }));
+  const full = familySummary(loadCourse(), "Fox", all);
+  assert.equal(full.rows.length, 12);
+  assert.ok(validSummary(full));
+  assert.ok(JSON.stringify(full).length < 4096);
 });

@@ -1,3 +1,5 @@
+import { familyRequest } from "./family.mjs";
+import { familyPath } from "../src/family.mjs";
 import { validateEvent } from "../src/engine.mjs";
 import legacyWorker from "../scripts/worker.js";
 
@@ -14,9 +16,10 @@ const json = (value, status = 200) =>
 // Extend the existing service; v2 events never share legacy shard/backup keys.
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === familyPath) return familyRequest(request, env);
     if (request.method === "OPTIONS")
       return new Response(null, { status: 204, headers });
-    const url = new URL(request.url);
     if (url.pathname === "/health")
       return json({
         schemaVersion: 2,

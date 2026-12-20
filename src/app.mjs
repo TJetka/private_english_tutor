@@ -1,3 +1,5 @@
+import { familySummary, validToken } from "./family.mjs";
+import { familyEndpoint, parentLink, readParentLog } from "./parent-log.mjs";
 import {
   APP_VERSION,
   COURSE_ID,
@@ -70,13 +72,17 @@ const inReview = () => config.releaseStatus === "parent-review-required";
 const syncUrl = () =>
   inReview() ? "" : (localStorage.getItem("pilot-sync-url") ?? config.syncUrl);
 const status = () =>
-  syncError
-    ? "Nie udało się połączyć. Wyniki są zapisane tutaj."
-    : !syncUrl()
-      ? "Wyniki są tylko w tej przeglądarce."
-      : pending.length
-        ? "Czekam na wysłanie wyników."
-        : "Synchronizacja włączona.";
+  linked()
+    ? endpoint.preview
+      ? "Podgląd dla rodzica na tym komputerze."
+      : "Dziennik dla rodzica włączony."
+    : syncError
+      ? "Nie udało się połączyć. Wyniki są zapisane tutaj."
+      : !syncUrl()
+        ? "Wyniki są tylko w tej przeglądarce."
+        : pending.length
+          ? "Czekam na wysłanie wyników."
+          : "Synchronizacja włączona.";
 function message(text) {
   if (el("message")) el("message").textContent = text;
 }
@@ -119,6 +125,7 @@ async function synchronise() {
     await syncProfile(store, key, syncUrl());
     await refresh();
     syncError = "";
+    sendCompletions();
     if (screen === "home") home();
     if (screen === "log") showLog();
   } catch {
@@ -477,6 +484,7 @@ async function players(after = home) {
     localStorage.setItem("pilot-profile-key", key);
     history.replaceState(null, "", location.pathname + location.search);
     await refresh();
+    sendCompletions();
   }
   profiles.forEach(({ k }, i) =>
     on("player-" + i, async () => {
@@ -762,6 +770,7 @@ async function finish() {
     <div><div class="kicker">${esc(label(unit))}</div><h1>${challenge ? "Challenge complete!" : "Lesson complete!"}</h1></div>${badge(unit)}</div>
     ${counts(row)}
     <p lang="pl" class="tip">${challenge ? "Wyzwanie" : "Lekcja"} · ${practiceTime(row.activeMs)} · Wynik jest już w dzienniku.</p>
+    <div id="family-status" role="status" lang="pl"></div>
     <button class="link" id="open-log">${icon("book")} Logbook</button>
     ${next ? `<button class="primary" id="next-lesson">Next lesson ${icon("next")}</button>` : ""}
     <div class="actions"><button id="lessons" class="secondary">All lessons</button><button class="secondary" id="share">${icon("share")} Share</button></div>
@@ -770,6 +779,7 @@ async function finish() {
   on("open-log", showLog);
   on("next-lesson", () => lesson(next));
   bindShare(row, "share", "share-text");
+  if (!challenge) sendCompletions();
   synchronise();
 }
 const counts = (
@@ -809,21 +819,25 @@ function bindShare(row, button, target) {
     el(target).scrollIntoView({ block: "nearest" });
   });
 }
-function overview(rows) {
+function overview(rows, parent = false) {
   const summary = lessonOverview(course, rows);
+  if (parent) {
+    const rank = ({ entry }) => (entry ? rows.indexOf(entry) : rows.length);
+    summary.sort((a, b) => rank(a) - rank(b));
+  }
   const completed = summary.filter((r) => r.state === "completed").length;
   const labels = {
     completed: "Ukończona",
     partial: "W toku",
     challenge: "Tylko wyzwanie",
-    new: "Jeszcze nie",
+    new: parent ? "Brak wyniku" : "Jeszcze nie",
   };
   return `<div class="overview" lang="pl">
     <div class="line"><h2>Ukończone lekcje</h2><strong id="completed-count">${completed} / ${summary.length}</strong></div>
     <progress max="${summary.length}" value="${completed}" aria-label="Ukończone lekcje"></progress>
-    <p>Wyzwania liczą się osobno. Wynik pokazuje, ile odpowiedzi było poprawnych od razu, bez podpowiedzi.</p>
+    <p>${parent ? "Najnowsze wyniki są na górze. Liczą się pełne lekcje. Czas jest przybliżony." : "Wyzwania liczą się osobno. Wynik pokazuje, ile odpowiedzi było poprawnych od razu, bez podpowiedzi."}</p>
     <ol>${summary
-      .map(({ unitId, state, entry }, i) => {
+      .map(({ unitId, state, entry }) => {
         const extra = entry
           ? [
               entry.day,
@@ -832,12 +846,18 @@ function overview(rows) {
                 ? entry.planned
                   ? `${entry.total} z ${entry.planned} zadań`
                   : `Odpowiedzi: ${entry.total}`
-                : `${entry.independent}/${entry.total} bez pomocy`,
+                : `${entry.independent}/${entry.total} od razu, bez pomocy`,
+              ...(parent
+                ? [
+                    `Z pomocą lub po poprawce ${entry.helped}`,
+                    `Do ćwiczenia ${entry.missed}`,
+                  ]
+                : []),
             ]
               .filter(Boolean)
               .join(" · ")
           : "";
-        return `<li data-state="${state}"><span class="index">${pad(i + 1)}</span>
+        return `<li data-state="${state}"><span class="index">${pad(number(findUnit(unitId)))}</span>
         <div><strong lang="en">${esc(findUnit(unitId).lesson.title)}</strong>
         <span class="stamp">${labels[state]}${state === "completed" ? " ✓" : ""}</span>
         ${extra ? `<small>${esc(extra)}</small>` : ""}</div></li>`;
@@ -845,11 +865,203 @@ function overview(rows) {
       .join("")}</ol>
     </div>`;
 }
+// Serialize updates for one browser so an older upload cannot overtake a finish.
+let endpoint,
+  uploads = Promise.resolve();
+const linked = () => endpoint && key && parentLink(endpoint, key).reader();
+function sendCompletions(force = false) {
+  if (!linked()) return;
+  const profile = key;
+  const link = parentLink(endpoint, profile);
+  const snapshot = familySummary(course, name(), logbook(events));
+  const panel = el("family-status");
+  const say = (text) => {
+    if (profile === key && panel?.isConnected) panel.textContent = text;
+  };
+  say("Sprawdzam wyniki…");
+  uploads = uploads.then(async () => {
+    try {
+      const changed = await link.update(snapshot, force);
+      if (!changed) return say("Nie ma nowych wyników do wysłania.");
+      say(
+        endpoint.preview
+          ? "Wyniki zapisane w podglądzie."
+          : "Ostatnie wyniki wysłane.",
+      );
+    } catch (error) {
+      say(
+        error.status === 404
+          ? "Nie widzę tego dziennika. Odśwież za chwilę. Jeśli link wygasł, wyłącz go i utwórz nowy."
+          : "Wynik jest na tym urządzeniu. Spróbuję wysłać go przy następnym połączeniu.",
+      );
+    }
+  });
+  return uploads;
+}
+function familyPanel(open = false) {
+  const root = el("family-panel");
+  if (!root || !endpoint) return;
+  const profile = key;
+  const link = parentLink(endpoint, profile);
+  const paired = link.reader();
+  root.innerHTML = `<details class="family" lang="pl" ${open ? "open" : ""}>
+    <summary id="family-toggle">${icon("book")} Dziennik dla rodzica</summary>
+    ${
+      !name()
+        ? '<p>Najpierw wybierz gracza albo wpisz pseudonim.</p><button class="secondary" id="pick-player">Wybierz gracza</button>'
+        : `<p>${
+            endpoint.preview
+              ? "<strong>Podgląd na tym komputerze.</strong> Link otworzysz w drugim oknie. Przestanie działać po wyłączeniu serwera."
+              : "Otwórz link na swoim telefonie i dodaj go do zakładek. Link działa przez 180 dni."
+          }</p>
+    <p>Po każdej pełnej lekcji wynik pojawi się tu automatycznie. Każdy, kto ma link, zobaczy pseudonim, datę, czas i ostatni wynik. Zachowaj link dla siebie.</p>
+    ${
+      paired
+        ? `<label for="parent-url">Prywatny link do odczytu</label>
+      <input id="parent-url" readonly autocomplete="off">
+      ${endpoint.preview ? '<a id="open-parent" class="primary" target="_blank" rel="noopener noreferrer">Otwórz w nowej karcie</a>' : ""}
+      <button class="${endpoint.preview ? "link" : "primary"}" id="copy-parent">Kopiuj link</button>
+      <div class="actions"><button id="push-parent" class="link">Odśwież wyniki</button>
+      <button id="unlink" class="link">Wyłącz link</button></div>`
+        : `<form id="pair-form">${endpoint.preview ? "" : '<label for="setup-code">Kod od rodzica</label><input id="setup-code" type="password" maxlength="128" required autocomplete="off">'}
+      <button class="primary" id="pair">Utwórz prywatny link</button></form>`
+    }
+    <div id="family-status" role="status"></div>`
+    }
+    </details>`;
+  on("pick-player", () =>
+    players(() => {
+      showLog();
+      familyPanel(true);
+    }),
+  );
+  if (!name()) return;
+  const panel = el("family-status");
+  if (!paired) {
+    el("pair-form").onsubmit = guard(async (e) => {
+      e.preventDefault();
+      const button = el("pair");
+      if (button.disabled) return;
+      button.disabled = true;
+      const code = el("setup-code");
+      panel.textContent = "Tworzę link…";
+      try {
+        await link.connect(
+          familySummary(course, name(), logbook(events)),
+          code?.value.trim(),
+        );
+        if (profile === key && screen === "log") {
+          familyPanel(true);
+          el("status").textContent = status();
+        }
+      } catch (error) {
+        panel.textContent =
+          error.status === 403
+            ? "Sprawdź kod od rodzica."
+            : "Nie udało się utworzyć linku. Spróbuj jeszcze raz.";
+      } finally {
+        if (code) code.value = "";
+        button.disabled = false;
+      }
+    });
+    return;
+  }
+  const address = el("parent-url");
+  address.value = location.origin + location.pathname + "#parent=" + paired;
+  if (el("open-parent")) el("open-parent").href = address.value;
+  on("copy-parent", async () => {
+    address.select();
+    try {
+      await navigator.clipboard.writeText(address.value);
+      panel.textContent = "Link skopiowany.";
+    } catch {
+      panel.textContent = "Skopiuj zaznaczony link.";
+    }
+  });
+  on("push-parent", () => sendCompletions(true));
+  on("unlink", async () => {
+    if (
+      !confirm(
+        "Wyłączyć link dla rodzica? Historia na tym urządzeniu zostanie.",
+      )
+    )
+      return;
+    panel.textContent = "Wyłączam link…";
+    try {
+      await uploads;
+      await link.disconnect();
+      if (profile === key && screen === "log") {
+        familyPanel(true);
+        el("status").textContent = status();
+        el("family-status").textContent =
+          "Link wyłączony. Zmiana może potrwać chwilę.";
+      }
+    } catch {
+      panel.textContent =
+        "Nie udało się wyłączyć linku. Sprawdź połączenie i spróbuj ponownie.";
+    }
+  });
+}
+
+function parentView(reader) {
+  document.title = "Dziennik dla rodzica · English Club";
+  document.documentElement.lang = "pl";
+  app.innerHTML = `<section class="narrow parent">
+    <div class="kicker" lang="en">English Club</div>
+    <h1>Dziennik dla rodzica</h1>
+    <div class="line"><strong id="viewer-name"></strong>
+      <button class="secondary" id="refresh-log">${icon("again")} Odśwież</button></div>
+    <p id="viewer-status" role="status"></p><div id="viewer-results"></div>
+    </section>`;
+  let busy = false;
+  async function load() {
+    if (busy) return;
+    busy = true;
+    const hint = el("viewer-status");
+    el("refresh-log").disabled = true;
+    hint.textContent = "Sprawdzam wyniki…";
+    try {
+      const data = await readParentLog(endpoint, reader);
+      el("viewer-name").textContent = data.alias;
+      el("viewer-results").innerHTML = overview(
+        data.rows.map((row) => ({ ...row, completed: true })),
+        true,
+      );
+      hint.textContent =
+        (endpoint.preview ? "Podgląd na tym komputerze. " : "") +
+        "Ostatnie sprawdzenie o " +
+        new Date().toLocaleTimeString("pl-PL", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }) +
+        ".";
+    } catch (error) {
+      el("viewer-name").textContent = "";
+      el("viewer-results").replaceChildren();
+      hint.textContent =
+        !endpoint || !validToken(reader) || [403, 404].includes(error.status)
+          ? "Ten link nie działa. Jeśli powstał przed chwilą, odśwież stronę za minutę. Sprawdź też, czy masz cały link."
+          : "Nie udało się pobrać wyników. Sprawdź połączenie i odśwież stronę.";
+    } finally {
+      busy = false;
+      el("refresh-log").disabled = false;
+    }
+  }
+  el("refresh-log").onclick = load;
+  window.addEventListener("focus", load);
+  window.addEventListener("online", load);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) load();
+  });
+  return load();
+}
+
 function showLog() {
   const rows = logbook(events);
   display(
     "log",
     `${back}<h1>Logbook</h1><p lang="pl">${esc(name() || "Gracz")} · <span id="status">${status()}</span></p>
+  <div id="family-panel"></div>
   ${overview(rows)}
   ${rows.length ? '<h2 class="history" lang="pl">Wszystkie podejścia</h2>' : ""}
   ${rows
@@ -865,6 +1077,8 @@ function showLog() {
     .join("")}
   <button class="link" id="settings" lang="pl">Ustawienia i kopie</button>`,
   );
+  familyPanel();
+  sendCompletions();
   rows.forEach((r, i) => bindShare(r, "share-" + i, "preview-" + i));
   on("settings", settings);
 }
@@ -926,6 +1140,7 @@ function settings() {
     }
     await store.add(key, Object.values(incoming), true);
     await refresh();
+    sendCompletions();
     message(
       "Historie połączone. Wszystkie wcześniejsze wyniki zostały na miejscu.",
     );
@@ -963,22 +1178,30 @@ async function boot() {
     ),
   });
   config = await read("config.json");
+  endpoint = familyEndpoint(config, location);
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.has("parent")) return parentView(params.get("parent"));
   store = await openDatabase();
-  const supplied = new URLSearchParams(location.hash.slice(1)).get("k");
+  const supplied = params.get("k");
   if (supplied && !validKey(supplied)) throw new Error("Invalid profile link");
   key = supplied || localStorage.getItem("pilot-profile-key") || newKey();
   localStorage.setItem("pilot-profile-key", key);
   await refresh();
   if (name()) remember();
   home();
+  sendCompletions();
   synchronise();
 }
-window.addEventListener("online", synchronise);
+window.addEventListener("online", () => {
+  sendCompletions();
+  synchronise();
+});
 window.addEventListener(
   "focus",
   guard(async () => {
     if (!store || !key) return;
     await refresh();
+    sendCompletions();
     synchronise();
   }),
 );
