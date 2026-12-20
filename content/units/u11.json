@@ -30,13 +30,13 @@
     },
     {
       "id": "club-u11-guide-round",
-      "revision": 1,
+      "revision": 2,
       "type": "sentence",
       "skill": "robot",
       "stage": "words",
       "kind": "spell",
-      "scene": "Two eyes and a mouth. What’s round? 🤖",
-      "scenePl": "Dwoje oczu i usta. Co jest okrągłe?",
+      "scene": "At the top of the robot. Two eyes and a mouth. What is it?",
+      "scenePl": "Na samej górze robota. Ma oczy i usta. Co to jest?",
       "en": "A round head.",
       "pl": "Okrągła głowa.",
       "gap": {
