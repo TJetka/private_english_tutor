@@ -5,6 +5,8 @@ import {
   activities,
   weekFor,
   logbook,
+  lessonOverview,
+  practiceTime,
   resultMessage,
   resumePosition,
   progress,
@@ -344,4 +346,38 @@ test("resume after a mistake, correction, and second miss never invents or loses
   }
   assert.throws(() => validateEvent({ ...wrong, retry: true }));
   assert.throws(() => validateEvent({ ...wrong, unitId: "invalid" }));
+});
+test("completion checklist keeps the last full finish separate from replays, challenges and the pilot", () => {
+  const make = (sessionId, unitId, completed, challenge, day) =>
+    event("session", {
+      sessionId,
+      unitId,
+      completed,
+      challenge,
+      day,
+      at: day + "T09:00:00Z",
+      durationMs: 540000,
+      activeMs: 540000,
+    });
+  const rows = logbook(
+    mapEvents([
+      make("session-old", "u01", true, false, "2026-09-11"),
+      make("session-new", "u01", true, false, "2026-09-14"),
+      make("session-partial", "u01", false, false, "2026-09-17"),
+      make("session-short", "u02", true, true, "2026-09-18"),
+      make("session-pilot", undefined, true, false, "2026-09-18"),
+      event("plan", { sessionId: "session-draft", unitId: "u03", planned: 14 }),
+    ]),
+  );
+  const summary = lessonOverview(course, rows);
+  assert.equal(summary.length, 12);
+  assert.deepEqual(
+    summary.slice(0, 4).map((x) => x.state),
+    ["completed", "challenge", "partial", "new"],
+  );
+  assert.equal(summary[0].entry.day, "2026-09-14");
+  assert.equal(summary[0].entry.activeMs, 540000);
+  assert.equal(summary[2].entry.total, 0);
+  assert.equal(practiceTime(560000), "9 min 20 s");
+  assert.equal(practiceTime(undefined), "");
 });

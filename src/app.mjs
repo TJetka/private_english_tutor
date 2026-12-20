@@ -5,6 +5,8 @@ import {
   buildSession,
   localDay,
   logbook,
+  lessonOverview,
+  practiceTime,
   normalize,
   progress,
   resultMessage,
@@ -371,7 +373,9 @@ async function start(unit, challenge) {
   await record("plan", {
     week: weekFor(course, unit.id),
     newPerDay: 4,
-    maxExercises: 12,
+    maxExercises: 20,
+    sessionId: id,
+    planned: list.length,
     focus: [],
     unitId: unit.id,
     challenge,
@@ -407,6 +411,7 @@ const fields = () => ({
   unitId: round.unit.id,
   challenge: round.challenge,
   week: weekFor(course, round.unit.id),
+  planned: round.list.length,
 });
 function question() {
   const { list, index, unit, retry } = round;
@@ -661,18 +666,58 @@ function bindShare(row, button, target) {
     el(target).scrollIntoView({ block: "nearest" });
   });
 }
+function overview(rows) {
+  const summary = lessonOverview(course, rows);
+  const completed = summary.filter((r) => r.state === "completed").length;
+  const labels = {
+    completed: "Ukończona",
+    partial: "W toku",
+    challenge: "Tylko wyzwanie",
+    new: "Jeszcze nie",
+  };
+  return `<div class="overview" lang="pl">
+    <div class="line"><h2>Ukończone lekcje</h2><strong id="completed-count">${completed} / ${summary.length}</strong></div>
+    <progress max="${summary.length}" value="${completed}" aria-label="Ukończone lekcje"></progress>
+    <p>Wyzwania liczą się osobno. Wynik pokazuje, ile odpowiedzi było poprawnych od razu, bez podpowiedzi.</p>
+    <ol>${summary
+      .map(({ unitId, state, entry }, i) => {
+        const extra = entry
+          ? [
+              entry.day,
+              practiceTime(entry.activeMs),
+              state === "partial"
+                ? entry.planned
+                  ? `${entry.total} z ${entry.planned} zadań`
+                  : `Odpowiedzi: ${entry.total}`
+                : `${entry.independent}/${entry.total} bez pomocy`,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "";
+        return `<li data-state="${state}"><span class="index">${pad(i + 1)}</span>
+        <div><strong lang="en">${esc(findUnit(unitId).lesson.title)}</strong>
+        <span class="stamp">${labels[state]}${state === "completed" ? " ✓" : ""}</span>
+        ${extra ? `<small>${esc(extra)}</small>` : ""}</div></li>`;
+      })
+      .join("")}</ol>
+    </div>`;
+}
 function showLog() {
   const rows = logbook(events);
   display(
     "log",
     `${back}<h1>Logbook</h1><p lang="pl">${esc(name() || "Gracz")} · <span id="status">${status()}</span></p>
-  ${rows.length ? "" : '<p lang="pl" class="tip">Tu zobaczysz swoje wyniki po pierwszym zadaniu.</p>'}
+  ${overview(rows)}
+  ${rows.length ? '<h2 class="history" lang="pl">Wszystkie podejścia</h2>' : ""}
   ${rows
     .map(
-      (r, i) => `<article><div class="line"><small>${esc(r.day)}</small>
+      (
+        r,
+        i,
+      ) => `<article><div class="line"><small>${esc(r.day)}${r.activeMs === undefined ? "" : " · " + practiceTime(r.activeMs)}</small>
     <span>${r.challenge ? "Challenge · " : ""}${r.completed ? "Done" : "Unfinished"}</span></div>
-    <h2>${esc(rowTitle(r))}</h2>${counts(r)}
-    <button class="link" id="share-${i}">${icon("share")} Share</button><div id="preview-${i}"></div></article>`,
+    <h2>${esc(rowTitle(r))}</h2>${r.total ? counts(r) : '<p lang="pl">Na razie sam wstęp.</p>'}
+    <button class="link" id="share-${i}" ${r.total ? "" : "hidden"}>${icon("share")} Share</button><div id="preview-${i}"></div></article>`,
     )
     .join("")}
   <button class="link" id="settings" lang="pl">Ustawienia i kopie</button>`,

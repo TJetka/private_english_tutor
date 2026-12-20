@@ -60,6 +60,16 @@ export function validateEvent(e) {
       (typeof e.retry !== "boolean" || (e.retry && !e.assisted)))
   )
     throw new Error("Invalid lesson metadata");
+  if (
+    e.planned !== undefined &&
+    (!Number.isInteger(e.planned) || e.planned < 1 || e.planned > 100)
+  )
+    throw new Error("Invalid question count");
+  if (
+    e.activeMs !== undefined &&
+    (!Number.isInteger(e.activeMs) || e.activeMs < 0 || e.activeMs > 86400000)
+  )
+    throw new Error("Invalid practice time");
   if (e.type === "session" && typeof e.completed !== "boolean")
     throw new Error("Invalid completion");
   if (
@@ -385,7 +395,8 @@ export function resumePosition(list, events, sessionId) {
 export function logbook(events) {
   const rows = new Map();
   for (const e of Object.values(events)) {
-    if (!["attempt", "session"].includes(e.type)) continue;
+    const started = e.type === "plan" && e.unitId && e.sessionId && e.planned;
+    if (!started && !["attempt", "session"].includes(e.type)) continue;
     const row = rows.get(e.sessionId) ?? {
       id: e.sessionId,
       at: e.at,
@@ -400,8 +411,12 @@ export function logbook(events) {
       row.at = e.at;
       row.day = e.day;
     }
-    if (e.type === "session") row.completed ||= e.completed;
-    else {
+    if (e.planned) row.planned = e.planned;
+    if (e.type === "session") {
+      row.completed ||= e.completed;
+      if (e.activeMs !== undefined)
+        row.activeMs = Math.max(row.activeMs ?? 0, e.activeMs);
+    } else if (e.type === "attempt") {
       const key = e.unitId ? e.itemId : e.id;
       const answer = row.answers.get(key) ?? { correct: false, helped: false };
       answer.correct ||= e.correct;
@@ -424,6 +439,32 @@ export function logbook(events) {
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 
+// Keep the most recent full finish visible if a later replay is interrupted.
+// A short challenge has its own status and never awards a lesson completion.
+export function lessonOverview(course, rows) {
+  return course.units.map(({ id }) => {
+    const rounds = rows.filter((row) => row.unitId === id);
+    const full = rounds.find((row) => row.completed && !row.challenge);
+    const entry = full ?? rounds.find((row) => !row.challenge) ?? rounds[0];
+    const state = full
+      ? "completed"
+      : !entry
+        ? "new"
+        : entry.challenge && entry.completed
+          ? "challenge"
+          : "partial";
+    return { unitId: id, state, entry };
+  });
+}
+
+export function practiceTime(ms) {
+  if (ms === undefined) return "";
+  const secs = Math.round(ms / 1000);
+  return secs < 60
+    ? `${secs} s`
+    : `${Math.floor(secs / 60)} min ${secs % 60} s`;
+}
+
 export function resultMessage(name, title, row) {
   const alias =
     name
@@ -436,6 +477,7 @@ export function resultMessage(name, title, row) {
     title,
     row.challenge ? "Wyzwanie" : "Lekcja",
     row.completed ? "Ukończono" : "W toku",
+    ...(row.activeMs === undefined ? [] : [practiceTime(row.activeMs)]),
     `Za pierwszym razem bez pomocy ${row.independent}/${row.total}`,
     `Z pomocą lub po poprawce ${row.helped}`,
     `Do ćwiczenia ${row.missed}`,
