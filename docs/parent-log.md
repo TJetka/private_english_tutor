@@ -9,7 +9,7 @@
 
 The local preview works on this computer only. The server keeps preview summaries in memory. Restarting it invalidates every preview link. If an old link is still displayed, turn it off and create another. Local progress stays in the learner’s browser. A static copy served elsewhere has no preview service.
 
-## Once the two-device version is enabled
+## Check completed lessons on your phone
 
 Set this up together on the learner’s usual browser. Under **Logbook → Dziennik dla rodzica**, enter the family setup code once and choose **Utwórz prywatny link**. Use **Kopiuj link** and transfer the link privately to the parent’s phone. Bookmark the full address, including the part after `#`. Open the bookmark whenever you want to check. You can also use **Share** on a single result without linking devices.
 
@@ -21,7 +21,7 @@ This is a practice record for a trusted family. It cannot verify who answered or
 
 ## Release checklist for the maintainer
 
-The parent approved the 12 lessons on 20 December 2026. A separate Worker release is required for automatic cross-device viewing. Use the existing [deployment procedure](pilot-deployment.md#future-worker-updates) and private account for the following release steps.
+The parent approved the 12 lessons on 20 December 2026. The existing Worker handles automatic cross-device viewing. Use the existing [deployment procedure](pilot-deployment.md#future-worker-updates) and private account for the following release steps.
 
 1. Keep the existing `eng-sync` Worker, its `PROGRESS` binding and legacy routes. Bundle the updated `worker/index.mjs` and its imports. Set `PARENT_SETUP_CODE` as a [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/) using a password-manager-generated value of 24–128 printable ASCII characters without spaces. Keep it out of the app, Git, URLs, logs and reports. Missing or invalid configuration prevents enrollment. The code can be rotated after pairing without affecting existing links.
 2. After verifying the new route, set `releaseStatus` to `approved` and `familyLogUrl` to `https://eng-sync.t-jetka.workers.dev` in the release configuration. The parent feature uses the existing Pages origin and its own endpoint. It works with `syncUrl` empty. The older pilot event sync is separate and can use a previously saved address. Check that setting before a live migration.

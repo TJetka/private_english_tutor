@@ -1,6 +1,6 @@
 # English Club
 
-[English Club](https://tjetka.github.io/private_english_tutor/) is a learner-led English course for a Polish-speaking beginner. The parent approved release 2.1.0 on 20 December 2026. All 12 lessons and 168 activities are included. Open **Logbook** to check completed lessons or **Share** to preview a result.
+[English Club](https://tjetka.github.io/private_english_tutor/) is a learner-led English course for a Polish-speaking beginner. The parent approved release 2.1.0 on 20 December 2026. All 12 lessons and 168 activities are included. Open **Logbook** to check completed lessons or **Share** to preview a result. Use [Dziennik dla rodzica](docs/parent-log.md#check-completed-lessons-on-your-phone) to set up a private, read-only bookmark on a second device.
 
 ## Run it locally
 
