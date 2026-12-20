@@ -7,6 +7,138 @@
   ],
   "items": [
     {
+      "id": "club-u09-guide-feel",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "I want food. How do I feel?",
+      "scenePl": "Chcę coś zjeść. Jak się czuję?",
+      "en": "Hungry.",
+      "pl": "Chce mi się jeść.",
+      "gap": {
+        "q": "___",
+        "a": "Hungry.",
+        "options": [
+          "Hungry.",
+          "Thirsty.",
+          "Happy."
+        ]
+      },
+      "why": "„Food” to jedzenie. Gdy chce ci się jeść, powiedz „I’m hungry”."
+    },
+    {
+      "id": "club-u09-guide-glass",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "I’m thirsty. A glass of …",
+      "scenePl": "Chce mi się pić. Poproszę szklankę…",
+      "en": "Water, please!",
+      "pl": "Poproszę wodę!",
+      "gap": {
+        "q": "___, please!",
+        "a": "Water",
+        "options": [
+          "Water",
+          "Food",
+          "Rest"
+        ]
+      },
+      "why": "Woda to „water”. Najpierw „wa”, potem „ter”."
+    },
+    {
+      "id": "club-u09-guide-own",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "Are you two hungry?  •  No, just thirsty.",
+      "scenePl": "Czy wy dwoje jesteście głodni? Nie, tylko chce wam się pić.",
+      "en": "No, we aren’t.",
+      "pl": "Nie, nie jesteśmy.",
+      "gap": {
+        "q": "___",
+        "a": "No, we aren’t.",
+        "options": [
+          "No, we aren’t.",
+          "Yes, we are.",
+          "No, they aren’t."
+        ]
+      },
+      "why": "Odpowiadasz za siebie i kolegę. Po „No” dodaj „we aren’t”."
+    },
+    {
+      "id": "club-u09-guide-them",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "Mia and Sam need water. Ask about them.",
+      "scenePl": "Mia i Sam potrzebują wody. Zapytaj, czy chce im się pić.",
+      "en": "Are they thirsty?",
+      "pl": "Czy chce im się pić?",
+      "gap": {
+        "q": "Are ___ thirsty?",
+        "a": "they",
+        "options": [
+          "they",
+          "we",
+          "he"
+        ]
+      },
+      "why": "Pytasz o Mię i Sama. To „they”. W pytaniu „Are” daj na początek."
+    },
+    {
+      "id": "club-u09-guide-scared",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "Leo and Sam are on a scary ride. I’m here.",
+      "scenePl": "Leo i Sam jadą straszną kolejką. Ja stoję tutaj.",
+      "en": "They’re scared.",
+      "pl": "Oni się boją.",
+      "gap": {
+        "q": "___ scared.",
+        "a": "They’re",
+        "options": [
+          "They’re",
+          "We’re",
+          "He’s"
+        ]
+      },
+      "why": "Jesteś poza kolejką. Mówisz o dwóch innych osobach, więc użyj „They’re”."
+    },
+    {
+      "id": "club-u09-guide-team",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "feelings",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "Are Mia and Jo happy?  •  Yes",
+      "scenePl": "Czy Mia i Jo się cieszą? Potwierdź.",
+      "en": "Yes, they are.",
+      "pl": "Tak, cieszą się.",
+      "gap": {
+        "q": "Yes, ___ are.",
+        "a": "they",
+        "options": [
+          "they",
+          "we",
+          "she"
+        ]
+      },
+      "why": "O Mii i Jo powiesz „they”. W krótkiej odpowiedzi wstaw je między „Yes” i „are”."
+    },
+    {
       "id": "club-u09-hear",
       "revision": 1,
       "type": "sentence",
@@ -177,10 +309,10 @@
   ],
   "provenance": {
     "preparedOn": "2026-12-20",
-    "preparedFromGit": "8950280",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
     "reviewStatus": "parent-review-required"
   },
   "lesson": {
@@ -208,32 +340,74 @@
     "words": [
       {
         "en": "tired",
-        "pl": "zmęczony"
+        "pl": "zmęczony",
+        "example": {
+          "en": "I’m tired. I need a rest.",
+          "pl": "Jestem zmęczony. Muszę odpocząć."
+        }
       },
       {
         "en": "thirsty",
-        "pl": "spragniony"
+        "pl": "spragniony",
+        "example": {
+          "en": "I’m thirsty. Water, please!",
+          "pl": "Chce mi się pić. Poproszę wodę!"
+        }
       },
       {
         "en": "hungry",
-        "pl": "głodny"
+        "pl": "głodny",
+        "example": {
+          "en": "I’m hungry. I want food.",
+          "pl": "Chce mi się jeść. Chcę coś zjeść."
+        }
       },
       {
         "en": "scared",
-        "pl": "przestraszony"
+        "pl": "przestraszony",
+        "example": {
+          "en": "That ride is scary. I’m scared!",
+          "pl": "Ale straszna kolejka. Boję się!"
+        }
       },
       {
         "en": "happy",
-        "pl": "szczęśliwy"
+        "pl": "szczęśliwy",
+        "example": {
+          "en": "We’re happy!",
+          "pl": "Cieszymy się!"
+        }
       },
       {
         "en": "water",
-        "pl": "woda"
+        "pl": "woda",
+        "example": {
+          "en": "We need water.",
+          "pl": "Potrzebujemy wody."
+        }
       }
     ],
-    "tip": "Gdy mówisz o swojej grupie, użyj „we’re”. O drugiej grupie powiedz „they’re”.",
+    "tip": "Gdy mówisz też o sobie, użyj „we”. O innej grupie powiedz „they”. W pytaniu „are” przeskakuje na początek.",
     "say": "Your team wants water. Are you hungry?",
     "example": "No, we aren’t. We’re thirsty.",
-    "sayPl": "Twoja drużyna chce się napić. Ktoś pyta, czy jesteście głodni. Odpowiedz za całą drużynę."
+    "sayPl": "Twoja drużyna chce się napić. Ktoś pyta, czy jesteście głodni. Odpowiedz za całą drużynę.",
+    "rolePl": "Jesteś z kolegą w wesołym miasteczku. Odpowiedz za was obu. Potem zapytaj o drugą grupę.",
+    "patterns": [
+      {
+        "en": "We’re tired.",
+        "pl": "Jesteśmy zmęczeni.",
+        "focus": "We’re"
+      },
+      {
+        "en": "They’re tired.",
+        "pl": "Oni są zmęczeni.",
+        "focus": "They’re"
+      },
+      {
+        "en": "Are they tired?",
+        "pl": "Czy oni są zmęczeni?",
+        "focus": "Are they"
+      }
+    ]
   }
 }

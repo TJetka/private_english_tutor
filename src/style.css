@@ -947,3 +947,105 @@ article .line {
     flex-basis: 100%;
   }
 }
+
+.outline {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.outline li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 4px 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  color: var(--sub);
+}
+.outline li::before {
+  content: counter(step);
+  grid-row: span 2;
+  background: #d3f0e2;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  color: var(--green);
+  font-weight: 700;
+}
+.outline strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+.study .kicker {
+  color: var(--green);
+  margin-top: 14px;
+}
+.word-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+.study button {
+  transition-property: transform;
+}
+.word-tabs button {
+  border: 1px solid var(--line);
+  background: white;
+}
+.word-tabs button[aria-pressed="true"],
+.next-word {
+  color: white;
+  background: var(--green);
+}
+.word-card {
+  padding: 18px;
+  border-radius: 22px;
+}
+.word-card .line {
+  margin: 0;
+}
+.word-card .audio {
+  margin: 0;
+}
+.word-card strong {
+  font-size: 28px;
+}
+.word-card p {
+  margin: 3px 0 16px;
+}
+.bilingual .line-say {
+  padding: 15px 6px;
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+}
+.bilingual .line-say + .line-say {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.bilingual small {
+  display: block;
+  color: var(--sub);
+  font-weight: 500;
+  font-size: 16px;
+  margin-top: 5px;
+}
+.bilingual mark {
+  color: var(--deep);
+  background: #ffdf85;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+.english-only small {
+  display: none;
+}
+#practice.link,
+#challenge {
+  display: flex;
+  margin: 8px auto;
+}

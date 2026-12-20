@@ -7,6 +7,138 @@
   ],
   "items": [
     {
+      "id": "club-u13-guide-place",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "The ball is on the box. Where’s the ball?",
+      "scenePl": "Piłka jest na pudełku. Gdzie jest piłka?",
+      "en": "On the box.",
+      "pl": "Na pudełku.",
+      "gap": {
+        "q": "___",
+        "a": "On the box.",
+        "options": [
+          "On the box.",
+          "In the box.",
+          "Under the box."
+        ]
+      },
+      "why": "„On” znaczy „na”. Piłka leży na wierzchu."
+    },
+    {
+      "id": "club-u13-guide-room",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "Where do we cook? 🍳",
+      "scenePl": "W którym pomieszczeniu gotujemy?",
+      "en": "In the kitchen.",
+      "pl": "W kuchni.",
+      "gap": {
+        "q": "In the ___.",
+        "a": "kitchen",
+        "options": [
+          "kitchen",
+          "box",
+          "bed"
+        ]
+      },
+      "why": "Kuchnia to „kitchen”. W środku zapisz „tch”."
+    },
+    {
+      "id": "club-u13-guide-ask-table",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "Yes, there’s a table.",
+      "scenePl": "Tak, jest tu stół. Zapytaj o niego.",
+      "en": "Is there a table?",
+      "pl": "Czy jest tu stół?",
+      "gap": {
+        "q": "Is ___ a table?",
+        "a": "there",
+        "options": [
+          "there",
+          "it",
+          "they"
+        ]
+      },
+      "why": "Chcesz się dowiedzieć, czy w pokoju jest stół. Zacznij od „Is there”."
+    },
+    {
+      "id": "club-u13-guide-under",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "The dog is under the table. Where is it?",
+      "scenePl": "Pies jest pod stołem. Gdzie jest?",
+      "en": "Under the table.",
+      "pl": "Pod stołem.",
+      "gap": {
+        "q": "___",
+        "a": "Under the table.",
+        "options": [
+          "Under the table.",
+          "In the box.",
+          "On the table."
+        ]
+      },
+      "why": "„Under” oznacza „pod”. „On” znaczy „na”."
+    },
+    {
+      "id": "club-u13-guide-boxes",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "Two boxes in the kitchen.",
+      "scenePl": "W kuchni są dwa pudełka.",
+      "en": "Are there any boxes in the kitchen?",
+      "pl": "Czy w kuchni są jakieś pudełka?",
+      "gap": {
+        "q": "___ there any boxes in the kitchen?",
+        "a": "Are",
+        "options": [
+          "Are",
+          "Is",
+          "Does"
+        ]
+      },
+      "why": "„Boxes” to więcej niż jedno pudełko. Zacznij pytanie od „Are”."
+    },
+    {
+      "id": "club-u13-guide-one",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "home",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "Is there a chair?  •  Yes",
+      "scenePl": "Czy jest tu krzesło? Potwierdź.",
+      "en": "Yes, there is.",
+      "pl": "Tak, jest.",
+      "gap": {
+        "q": "Yes, there ___.",
+        "a": "is",
+        "options": [
+          "is",
+          "are",
+          "does"
+        ]
+      },
+      "why": "Pytanie zaczyna się od „Is there”. W odpowiedzi zmień kolejność na „there is”."
+    },
+    {
       "id": "club-u13-hear",
       "revision": 1,
       "type": "sentence",
@@ -177,10 +309,10 @@
   ],
   "provenance": {
     "preparedOn": "2026-12-20",
-    "preparedFromGit": "8950280",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
     "reviewStatus": "parent-review-required"
   },
   "lesson": {
@@ -208,32 +340,74 @@
     "words": [
       {
         "en": "kitchen",
-        "pl": "kuchnia"
+        "pl": "kuchnia",
+        "example": {
+          "en": "I’m in the kitchen.",
+          "pl": "Jestem w kuchni."
+        }
       },
       {
         "en": "table",
-        "pl": "stół"
+        "pl": "stół",
+        "example": {
+          "en": "A kitchen table.",
+          "pl": "Kuchenny stół."
+        }
       },
       {
         "en": "box",
-        "pl": "pudełko"
+        "pl": "pudełko",
+        "example": {
+          "en": "A big box.",
+          "pl": "Duże pudełko."
+        }
       },
       {
         "en": "in",
-        "pl": "w środku"
+        "pl": "w środku",
+        "example": {
+          "en": "The ball is in the box.",
+          "pl": "Piłka jest w pudełku."
+        }
       },
       {
         "en": "on",
-        "pl": "na"
+        "pl": "na",
+        "example": {
+          "en": "The ball is on the box.",
+          "pl": "Piłka jest na pudełku."
+        }
       },
       {
         "en": "under",
-        "pl": "pod"
+        "pl": "pod",
+        "example": {
+          "en": "The ball is under the box.",
+          "pl": "Piłka jest pod pudełkiem."
+        }
       }
     ],
-    "tip": "Wyobraź sobie pudełko. Kot może siedzieć w środku (in), na nim (on) albo pod nim (under).",
+    "tip": "O jedną rzecz zapytaj „Is there a…?”. Jeśli pytasz, czy są tam jakieś rzeczy danego rodzaju, zacznij od „Are there any…?”. Użyj wtedy liczby mnogiej.",
     "say": "Hide a ball. Is it in a box? Where is it?",
     "example": "No, it isn’t. It’s under the chair.",
-    "sayPl": "Schowaj piłkę. Jest w pudełku? Powiedz, gdzie jest."
+    "sayPl": "Schowaj piłkę. Jest w pudełku? Powiedz, gdzie jest.",
+    "rolePl": "Wyobraź sobie, że szukasz kota. Najpierw zapytaj, czy jest w kuchni. Gdy usłyszysz „Yes”, dopytaj, gdzie dokładnie się schował.",
+    "patterns": [
+      {
+        "en": "Is there a box?",
+        "pl": "Czy jest tu pudełko?",
+        "focus": "Is there a"
+      },
+      {
+        "en": "Are there any boxes?",
+        "pl": "Czy są tu jakieś pudełka?",
+        "focus": "Are there any"
+      },
+      {
+        "en": "No, there aren’t.",
+        "pl": "Nie, nie ma żadnych.",
+        "focus": "aren’t"
+      }
+    ]
   }
 }

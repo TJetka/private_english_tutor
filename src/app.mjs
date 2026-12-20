@@ -2,6 +2,7 @@ import {
   APP_VERSION,
   COURSE_ID,
   activities,
+  addPracticeTime,
   buildSession,
   localDay,
   logbook,
@@ -179,6 +180,12 @@ function display(view, html) {
     </header>
     <div id="message" lang="pl" role="status"></div>
     <section class="${view === "home" ? "wide" : "narrow"}">${html}</section>`;
+  on("exit", () => {
+    if (round.busy) return;
+    savePoint();
+    home();
+    synchronise();
+  });
   on("logo", home);
   on("lessons", home);
   on("profile", () => players());
@@ -212,7 +219,7 @@ function saved(u) {
     const draft = JSON.parse(localStorage.getItem(checkpoint(u)));
     if (
       !draft ||
-      draft.version !== course.version ||
+      ![course.version, "2026.12-lessons.1"].includes(draft.version) ||
       !Array.isArray(draft.ids) ||
       !/^[a-zA-Z0-9_-]{8,100}$/.test(draft.id) ||
       Object.values(events).some(
@@ -223,7 +230,12 @@ function saved(u) {
     const pool = course.units.slice(0, number(u)).flatMap(activities);
     const list = draft.ids.map((id) => pool.find((i) => i.id === id));
     if (!list.length || list.some((i) => !i)) return;
-    return { ...draft, list, unit: u };
+    return {
+      ...draft,
+      list,
+      unit: u,
+      legacy: draft.version !== course.version,
+    };
   } catch {
     return;
   }
@@ -288,6 +300,11 @@ function home() {
       }),
   );
 }
+const stageNames = {
+  words: "Words",
+  phrases: "Useful phrases",
+  grammar: "Grammar",
+};
 function lesson(u) {
   const l = u.lesson,
     draft = saved(u);
@@ -295,19 +312,28 @@ function lesson(u) {
     "lesson",
     `${back}
     <div class="topic tint-${number(u) % 4}"><div><div class="kicker">Lesson ${pad(number(u))}</div>
-      <h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${badge(u)}</div>
-    <div class="line"><h2>Listen and say</h2>${help()}</div>
-    <div class="model">${l.model.map((m, i) => `<button class="line-say" data-say="${esc(m.en)}"><span class="speaker side-${i % 2}">${icon("sound")}</span>${esc(m.en)}</button>`).join("")}</div>
-    <div id="polish" class="explain" lang="pl" hidden><strong>${esc(l.goalPl)}</strong>${l.model.map((m) => `<p>${esc(m.pl)}</p>`).join("")}
-     Naciśnij zdanie, żeby je usłyszeć. „Start” to cała lekcja, „Challenge” to trzy trudniejsze zadania.</div>
-    <div class="tip" lang="pl">${esc(l.tip)}</div>
-    <details><summary>Words · ${l.words.length}</summary><div class="words">${l.words.map((w) => `<button data-say="${esc(w.en)}">${icon("sound")} ${esc(w.en)} <span lang="pl">${esc(w.pl)}</span></button>`).join("")}</div></details>
+    <h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div>${badge(u)}</div>
+    <div class="line"><h2>Today’s lesson</h2>${help()}</div>
+    <div id="polish" class="explain" lang="pl" hidden><strong>${esc(l.goalPl)}</strong>
+    <p>Najpierw poznasz słowa, posłuchasz rozmowy i zobaczysz, jak budować zdania. Na koniec spróbujesz powiedzieć coś samodzielnie.</p>
+    Krótkie wyzwanie to trzy pytania. W dzienniku zobaczysz je osobno.</div>
+    <ol class="outline">
+      <li><strong>Words</strong>${esc(
+        l.words
+          .slice(0, 3)
+          .map((w) => w.en)
+          .join(" · "),
+      )}</li>
+      <li><strong>Useful phrases</strong>${esc(l.model[0].en)}</li>
+      <li><strong>Grammar</strong>${esc(l.patterns[0].en)}</li>
+      <li><strong>Practice</strong>Listen, read, write and speak</li>
+    </ol>
     <div class="actions">${
       draft
         ? `<button class="primary" id="resume">Continue ${icon("next")}</button>`
-        : `<button class="primary" id="start">Start ${icon("next")}</button><button class="secondary" id="challenge">${icon("spark")} Challenge · 3</button>`
+        : `<button class="primary" id="start">Start lesson · 10 min ${icon("next")}</button>`
     }</div>
-    ${draft ? '<button class="link" id="leave">End this round</button>' : ""}`,
+    ${draft ? '<button class="link" id="leave">End this round</button>' : `<button class="link" id="challenge">${icon("spark")} Quick challenge · 3 questions</button>`}`,
   );
   on("resume", () => resume(draft));
   on("leave", () => {
@@ -318,6 +344,113 @@ function lesson(u) {
     name() ? start(u, challenge) : players(() => start(u, challenge));
   on("start", () => begin(false));
   on("challenge", () => begin(true));
+}
+
+function spokenLine(line, i) {
+  let text = esc(line.en);
+  if (line.focus) {
+    const at = line.en.indexOf(line.focus);
+    text =
+      esc(line.en.slice(0, at)) +
+      "<mark>" +
+      esc(line.focus) +
+      "</mark>" +
+      esc(line.en.slice(at + line.focus.length));
+  }
+  const contents = `<span class="speaker side-${i % 2}">${canSpeak() ? icon("sound") : i + 1}</span><span>${text}<small lang="pl">${esc(line.pl)}</small></span>`;
+  return canSpeak()
+    ? `<button class="line-say" data-say="${esc(line.en)}">${contents}</button>`
+    : `<div class="line-say">${contents}</div>`;
+}
+
+function teach(stage) {
+  const l = round.unit.lesson;
+  let body;
+  if (stage === "words") {
+    body = `<p lang="pl">Wybierz słowo. Powiedz je na głos, a potem spróbuj użyć go w zdaniu.</p>
+      <div class="word-tabs">${l.words.map((word, i) => `<button id="word-tab-${i}" aria-pressed="false">${esc(word.en)}</button>`).join("")}</div>
+      <div id="word-card" aria-live="polite"></div>`;
+  } else if (stage === "phrases") {
+    body = `<p lang="pl">${esc(l.rolePl)}</p><div class="model bilingual">${l.model.map(spokenLine).join("")}</div>
+    <button class="link" id="hide-polish" aria-pressed="false">Hide Polish</button>`;
+  } else {
+    body = `<div class="tip" lang="pl">${esc(l.tip)}</div><div class="model bilingual">${l.patterns.map(spokenLine).join("")}</div>
+      <p lang="pl">Przeczytaj zdania na głos. Co zmienia się w zaznaczonych miejscach?</p>`;
+  }
+  display(
+    "task",
+    `<div class="study"><div class="kicker">Learn · ${Object.keys(stageNames).indexOf(stage) + 1} / 3</div>
+    <h1>${stageNames[stage]}</h1>${body}
+    <button class="primary" id="practice">Try it ${icon("next")}</button></div>`,
+  );
+  if (stage === "words") {
+    function showWord(i) {
+      round.word = i;
+      savePoint();
+      const w = l.words[i];
+      l.words.forEach((_, j) =>
+        el("word-tab-" + j).setAttribute("aria-pressed", String(i === j)),
+      );
+      el("word-card").innerHTML =
+        `<div class="word-card tint-${number(round.unit) % 4}">
+        <div class="line"><strong>${esc(w.en)}</strong>${canSpeak() ? listen(w.en) : ""}</div>
+        <p lang="pl">${esc(w.pl)}</p>
+        <div class="model bilingual">${spokenLine(w.example, 0)}</div></div>
+        <div class="line"><button class="link" id="previous-word" ${!i ? "disabled" : ""}>${icon("back")} Back</button>
+        <span>${i + 1} / ${l.words.length}</span>
+        <button class="link" id="next-word" ${i + 1 === l.words.length ? "disabled" : ""}>Next word ${icon("next")}</button></div>`;
+      on("previous-word", () => showWord(i - 1));
+      on("next-word", () => showWord(i + 1));
+      el("practice").textContent =
+        i + 1 === l.words.length ? "Try it" : "I know these words";
+      el("practice").className = i + 1 === l.words.length ? "primary" : "link";
+      el("next-word").className =
+        i + 1 === l.words.length ? "link" : "next-word";
+    }
+    l.words.forEach((_, i) => on("word-tab-" + i, () => showWord(i)));
+    showWord(l.words[round.word] ? round.word : 0);
+  }
+  on("hide-polish", () => {
+    const hidden = app
+      .querySelector(".bilingual")
+      .classList.toggle("english-only");
+    el("hide-polish").textContent = hidden ? "Show Polish" : "Hide Polish";
+    el("hide-polish").setAttribute("aria-pressed", String(hidden));
+  });
+  on("practice", () => {
+    round.taught = stage;
+    savePoint();
+    question();
+  });
+}
+
+function speaking() {
+  const l = round.unit.lesson;
+  display(
+    "task",
+    `<div class="study"><div class="kicker">One last thing</div><h1>Say it out loud</h1>
+   <div class="speech"><p>${esc(l.say)}</p>${canSpeak() ? listen(l.say) : ""}
+   <p class="explain" lang="pl">${esc(l.sayPl)}</p>
+   <details><summary>Example</summary><p>${esc(l.example)}</p>${canSpeak() ? listen(l.example) : ""}</details></div>
+   <p lang="pl">Nie nagrywamy głosu. To zadanie nie ma punktów.</p>
+   <button id="finish" class="primary">Finish lesson ${icon("check")}</button></div>`,
+  );
+  on("finish", finish);
+}
+
+function showStep() {
+  if (round.index === round.list.length)
+    return round.challenge || round.legacy ? finish() : speaking();
+  const item = round.list[round.index];
+  if (
+    !round.challenge &&
+    round.unit.items.includes(item) &&
+    item.stage &&
+    round.taught !== item.stage &&
+    !round.retry
+  )
+    return teach(item.stage);
+  question();
 }
 
 async function players(after = home) {
@@ -382,13 +515,32 @@ async function start(unit, challenge) {
   });
   resume({ id, unit, list, challenge, version: course.version });
 }
+function tick() {
+  if (!round) return;
+  const now = performance.now();
+  round.activeMs = addPracticeTime(round.activeMs, round.lastTick, now);
+  round.lastTick = document.hidden ? null : now;
+}
+document.addEventListener("visibilitychange", () => {
+  if (round) savePoint();
+});
+window.addEventListener("pagehide", () => {
+  if (round) savePoint();
+});
+app.addEventListener("click", tick, true);
+app.addEventListener("input", tick, true);
+
 function savePoint() {
+  tick();
   const { id, unit, list, challenge, hintId } = round;
   localStorage.setItem(
     checkpoint(unit),
     JSON.stringify({
       id,
-      version: course.version,
+      version: round.version,
+      activeMs: round.activeMs,
+      taught: round.taught,
+      word: round.word,
       ids: list.map((i) => i.id),
       challenge,
       hintId,
@@ -399,12 +551,13 @@ function savePoint() {
 function resume(draft) {
   round = {
     ...draft,
+    activeMs: Number.isInteger(draft.activeMs) ? draft.activeMs : 0,
+    lastTick: null,
     busy: false,
     ...resumePosition(draft.list, events, draft.id),
   };
   savePoint();
-  if (round.index === round.list.length) return finish();
-  question();
+  return showStep();
 }
 const fields = () => ({
   sessionId: round.id,
@@ -458,7 +611,7 @@ function question() {
   display(
     "task",
     `
-    <div class="line"><strong>${recap ? "Quick review" : round.challenge ? "Challenge" : "Lesson " + number(unit)}</strong><span>${index + 1} / ${list.length}</span></div>
+    <div class="line"><strong>${recap ? "Quick review" : round.challenge ? "Challenge" : (stageNames[item.stage] ?? "Practice")}</strong><span>${index + 1} / ${list.length}</span></div>
     <progress aria-label="Questions" max="${list.length}" value="${index + 1}"></progress>
     <div class="line"><h1>${title}</h1>${help()}</div>
     <div id="polish" class="explain" lang="pl" hidden>${instruction} „Hint” to podpowiedź. „Save &amp; exit” pozwala wrócić później.</div>
@@ -539,7 +692,7 @@ function question() {
       ${!again ? `<strong>${esc(item.en)}</strong><p lang="pl">${esc(item.pl)}</p>${canSpeak() ? listen(item.en) : ""}` : ""}
       ${!correct ? `<p lang="pl">${esc(item.why)}</p>` : ""}
       </div>
-      <button class="primary" id="next">${again ? "Try again" : last ? "Finish" : "Next"} ${icon(again ? "again" : "next")}</button>`;
+      <button class="primary" id="next">${again ? "Try again" : last && (round.challenge || round.legacy) ? "Finish" : "Next"} ${icon(again ? "again" : "next")}</button>`;
     on("next", async () => {
       if (round.busy) return;
       if (again) {
@@ -547,14 +700,11 @@ function question() {
         question();
         return;
       }
-      if (last) {
-        await finish();
-        return;
-      }
+      if (last && (round.challenge || round.legacy)) return finish();
       round.retry = false;
       round.index++;
       savePoint();
-      question();
+      return showStep();
     });
     el("next").focus();
   }
@@ -584,26 +734,20 @@ function question() {
     on("check", () => submit(el("slot").textContent));
     update();
   }
-  on("exit", () => {
-    if (round.busy) return;
-    savePoint();
-    home();
-    synchronise();
-  });
   if (listening) speak(item.scene);
 }
 async function finish() {
   if (round.busy) return;
   round.busy = true;
   const { unit, id, challenge } = round;
-  const durationMs = Object.values(events)
-    .filter((e) => e.sessionId === id && e.type === "attempt")
-    .reduce((sum, e) => sum + e.durationMs, 0);
+  tick();
+  const durationMs = round.activeMs;
   try {
     await record("session", {
       ...fields(),
       completed: true,
-      durationMs: Math.min(86400000, durationMs),
+      durationMs,
+      activeMs: durationMs,
     });
   } finally {
     round.busy = false;
@@ -611,20 +755,19 @@ async function finish() {
   localStorage.removeItem(checkpoint(unit));
   round = null;
   const row = logbook(events).find((r) => r.id === id);
-  const next = course.units[number(unit)],
-    l = unit.lesson;
+  const next = course.units[number(unit)];
   display(
     "result",
     `<div class="topic tint-${number(unit) % 4}">
     <div><div class="kicker">${esc(label(unit))}</div><h1>${challenge ? "Challenge complete!" : "Lesson complete!"}</h1></div>${badge(unit)}</div>
     ${counts(row)}
-    <div class="speech"><div class="line"><h2>Say it out loud</h2>${help()}</div>
-    <p id="polish" hidden lang="pl" class="explain">${esc(l.sayPl)}</p><p>${esc(l.say)}</p>${canSpeak() ? listen(l.say) : ""}
-    <details><summary>Example</summary><p>${esc(l.example)}</p>${canSpeak() ? listen(l.example) : ""}</details></div>
+    <p lang="pl" class="tip">${challenge ? "Wyzwanie" : "Lekcja"} · ${practiceTime(row.activeMs)} · Wynik jest już w dzienniku.</p>
+    <button class="link" id="open-log">${icon("book")} Logbook</button>
     ${next ? `<button class="primary" id="next-lesson">Next lesson ${icon("next")}</button>` : ""}
     <div class="actions"><button id="lessons" class="secondary">All lessons</button><button class="secondary" id="share">${icon("share")} Share</button></div>
     <div id="share-text"></div>`,
   );
+  on("open-log", showLog);
   on("next-lesson", () => lesson(next));
   bindShare(row, "share", "share-text");
   synchronise();

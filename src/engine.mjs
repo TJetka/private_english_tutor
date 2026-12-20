@@ -1,5 +1,5 @@
 // Pure course and progress logic. Shared by the browser, validator and Worker tests.
-export const APP_VERSION = "2.1.0-review.1";
+export const APP_VERSION = "2.1.0-review.2";
 export const COURSE_ID = "dk-junior-pilot";
 export const INTERVALS = [1, 1, 3, 7, 14];
 export const dayNumber = (day) =>
@@ -242,11 +242,12 @@ export function validateCourse(course) {
         lesson.goal,
         lesson.goalPl,
         lesson.tip,
+        lesson.rolePl,
         lesson.say,
         lesson.sayPl,
         lesson.example,
       ].every(text) ||
-      ![lesson.words, lesson.model].every(
+      ![lesson.words, lesson.model, lesson.patterns].every(
         (list) =>
           Array.isArray(list) &&
           list.length &&
@@ -254,6 +255,20 @@ export function validateCourse(course) {
       )
     )
       throw new Error(`Invalid lesson: ${unit.id}`);
+    if (
+      lesson.patterns.length < 2 ||
+      !lesson.patterns.every(
+        (line) => text(line.focus) && line.en.includes(line.focus),
+      ) ||
+      !lesson.words.every(
+        (word) => text(word.example?.en) && text(word.example?.pl),
+      ) ||
+      activities(unit)
+        .filter((i) => i.stage)
+        .map((i) => i.stage)
+        .join(",") !== "words,words,phrases,phrases,grammar,grammar"
+    )
+      throw new Error(`Invalid teaching sequence: ${unit.id}`);
     units.add(unit.id);
     for (const item of unit.items) {
       if (
@@ -372,7 +387,9 @@ export function buildSession(
   if (recent) review.push(recent);
   const older = ranked.find((item) => item !== recent);
   if (older) review.push(older);
-  return [...current.slice(0, 2), ...review, ...current.slice(2)];
+  // Finish all three teaching sections before the short recap.
+  const mixed = current.findIndex((i) => !i.stage);
+  return [...current.slice(0, mixed), ...review, ...current.slice(mixed)];
 }
 
 // A first mistake opens one assisted retry. Recompute from saved attempts
@@ -455,6 +472,16 @@ export function lessonOverview(course, rows) {
           : "partial";
     return { unitId: id, state, entry };
   });
+}
+
+// Count time between interactions, ignoring hidden tabs and long pauses.
+// activeMs is a local estimate, not evidence that a learner spoke aloud.
+export function addPracticeTime(activeMs, previous, now) {
+  if (previous === null) return activeMs;
+  return Math.min(
+    86400000,
+    activeMs + Math.max(0, Math.min(90000, Math.round(now - previous))),
+  );
 }
 
 export function practiceTime(ms) {

@@ -7,10 +7,10 @@
   ],
   "provenance": {
     "preparedOn": "2026-12-20",
-    "preparedFromGit": "8950280",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
     "reviewStatus": "parent-review-required"
   },
   "grammar": "Przedstaw się: I’m… lub My name is… / My name’s… . O wiek pytamy How old are you? O wieku mówimy I’m ten, nie I have ten. How are you? pyta o samopoczucie.",
@@ -287,6 +287,138 @@
       }
     },
     {
+      "id": "club-u01-guide-shirt",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "My name is Ben. I’m ten. What’s my name?",
+      "scenePl": "Mam na imię Ben. Mam dziesięć lat. Jak mam na imię?",
+      "en": "Ben.",
+      "pl": "Ben.",
+      "gap": {
+        "q": "___",
+        "a": "Ben.",
+        "options": [
+          "Ben.",
+          "Nine.",
+          "Ten."
+        ]
+      },
+      "why": "„Name” znaczy „imię”. Liczba mówi o wieku."
+    },
+    {
+      "id": "club-u01-guide-ten",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "9 + 1 = ?",
+      "scenePl": "Dziewięć plus jeden. Zapisz wynik słowem.",
+      "en": "Ten.",
+      "pl": "Dziesięć.",
+      "gap": {
+        "q": "___.",
+        "a": "Ten",
+        "options": [
+          "Ten",
+          "Nine",
+          "One"
+        ]
+      },
+      "why": "Dziesięć to „ten”. W środku słyszysz „e”."
+    },
+    {
+      "id": "club-u01-guide-return",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "I’m Sam. How about you?",
+      "scenePl": "Jestem Sam. A ty?",
+      "en": "I’m Jo.",
+      "pl": "Jestem Jo.",
+      "gap": {
+        "q": "___",
+        "a": "I’m Jo.",
+        "options": [
+          "I’m Jo.",
+          "I’m fine, thanks.",
+          "Ten players."
+        ]
+      },
+      "why": "Sam podaje imię i pyta o twoje. Odpowiedz „I’m…” i dodaj imię."
+    },
+    {
+      "id": "club-u01-guide-ask-age",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "I’m ten. And you?",
+      "scenePl": "Mam dziesięć lat. Zapytaj o wiek.",
+      "en": "How old are you?",
+      "pl": "Ile masz lat?",
+      "gap": {
+        "q": "How ___ are you?",
+        "a": "old",
+        "options": [
+          "old",
+          "name",
+          "fine"
+        ]
+      },
+      "why": "„How old” zostaje razem. Dalej powiedz „are you?”."
+    },
+    {
+      "id": "club-u01-guide-short",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "I am Mia.",
+      "scenePl": "Jestem Mia. Powiedz to krócej.",
+      "en": "I’m Mia.",
+      "pl": "Jestem Mia.",
+      "gap": {
+        "q": "___ Mia.",
+        "a": "I’m",
+        "options": [
+          "I’m",
+          "I’ve",
+          "My"
+        ]
+      },
+      "why": "„I” i „am” możesz połączyć. Apostrof zajmuje miejsce litery „a”."
+    },
+    {
+      "id": "club-u01-guide-years",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "introductions",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "I’m nine. Say it another way.",
+      "scenePl": "Mam dziewięć lat. Uzupełnij dłuższą odpowiedź.",
+      "en": "I’m nine years old.",
+      "pl": "Mam dziewięć lat.",
+      "gap": {
+        "q": "I’m nine ___ old.",
+        "a": "years",
+        "options": [
+          "years",
+          "year",
+          "name"
+        ]
+      },
+      "why": "„Years old” dodaj po liczbie. Przy dziewięciu latach pamiętaj o „s”."
+    },
+    {
       "id": "club-u01-greet",
       "revision": 1,
       "type": "sentence",
@@ -476,24 +608,58 @@
     "words": [
       {
         "en": "name",
-        "pl": "imię"
+        "pl": "imię",
+        "example": {
+          "en": "My name is Tom.",
+          "pl": "Mam na imię Tom."
+        }
       },
       {
         "en": "nine",
-        "pl": "dziewięć"
+        "pl": "dziewięć",
+        "example": {
+          "en": "I’m nine.",
+          "pl": "Mam dziewięć lat."
+        }
       },
       {
         "en": "ten",
-        "pl": "dziesięć"
+        "pl": "dziesięć",
+        "example": {
+          "en": "Ten players.",
+          "pl": "Dziesięciu graczy."
+        }
       },
       {
         "en": "I’m fine, thanks.",
-        "pl": "Dobrze, dzięki."
+        "pl": "Dobrze, dzięki.",
+        "example": {
+          "en": "How are you? I’m fine, thanks.",
+          "pl": "Jak się masz? Dobrze, dzięki."
+        }
       }
     ],
-    "tip": "Po angielsku „mam dziesięć lat” to „I’m ten”. Możesz też powiedzieć „I’m ten years old”.",
+    "tip": "Po polsku mówisz „mam dziewięć lat”. Po angielsku zacznij tak samo jak przy imieniu. „I’m” to krótsze „I am”.",
     "say": "What’s your name? How old are you?",
     "example": "I’m Sam. I’m nine.",
-    "sayPl": "Przedstaw się i powiedz, ile masz lat. Możesz wymyślić imię i wiek."
+    "sayPl": "Przedstaw się i powiedz, ile masz lat. Możesz wymyślić imię i wiek.",
+    "rolePl": "Jesteś Mią. Posłuchaj pierwszego pytania i odpowiedz swoim imieniem. Potem zapytaj Leo o wiek.",
+    "patterns": [
+      {
+        "en": "I’m Sam.",
+        "pl": "Jestem Sam.",
+        "focus": "I’m"
+      },
+      {
+        "en": "I’m nine.",
+        "pl": "Mam dziewięć lat.",
+        "focus": "I’m"
+      },
+      {
+        "en": "I’m nine years old.",
+        "pl": "Mam dziewięć lat. To dłuższa odpowiedź.",
+        "focus": "years old"
+      }
+    ]
   }
 }

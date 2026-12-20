@@ -7,6 +7,138 @@
   ],
   "items": [
     {
+      "id": "club-u11-guide-hands",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "Five fingers on one hand. How many fingers?",
+      "scenePl": "Pięć palców u jednej dłoni. Ile palców?",
+      "en": "Five.",
+      "pl": "Pięć.",
+      "gap": {
+        "q": "___",
+        "a": "Five.",
+        "options": [
+          "Five.",
+          "One.",
+          "Two."
+        ]
+      },
+      "why": "Jedna jest dłoń, a palców jest pięć. Słuchaj słowa tuż przed „fingers”."
+    },
+    {
+      "id": "club-u11-guide-round",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "Two eyes and a mouth. What’s round? 🤖",
+      "scenePl": "Dwoje oczu i usta. Co jest okrągłe?",
+      "en": "A round head.",
+      "pl": "Okrągła głowa.",
+      "gap": {
+        "q": "A round ___.",
+        "a": "head",
+        "options": [
+          "head",
+          "arm",
+          "leg"
+        ]
+      },
+      "why": "Głowa to „head”. W środku są litery „ea”."
+    },
+    {
+      "id": "club-u11-guide-ask-head",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "One head or two? Ask about two.",
+      "scenePl": "Jedna głowa czy dwie? Zapytaj o dwie.",
+      "en": "Does it have two heads?",
+      "pl": "Czy ma dwie głowy?",
+      "gap": {
+        "q": "Does it have two ___?",
+        "a": "heads",
+        "options": [
+          "heads",
+          "head",
+          "hand"
+        ]
+      },
+      "why": "Po „Does it have” podaj liczbę. Dwie głowy to „two heads”."
+    },
+    {
+      "id": "club-u11-guide-one-leg",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "It has one leg. Does it have two legs?",
+      "scenePl": "Robot ma jedną nogę. Czy ma dwie nogi?",
+      "en": "No, it doesn’t.",
+      "pl": "Nie, nie ma.",
+      "gap": {
+        "q": "___",
+        "a": "No, it doesn’t.",
+        "options": [
+          "No, it doesn’t.",
+          "Yes, it does.",
+          "No, he doesn’t."
+        ]
+      },
+      "why": "Mówimy o robocie, więc użyj „it”. Jedna noga to za mało, żeby odpowiedzieć „Yes”."
+    },
+    {
+      "id": "club-u11-guide-red",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "Eyes  •  red  •  4",
+      "scenePl": "Opisz cztery czerwone oczy robota.",
+      "en": "It has four red eyes.",
+      "pl": "Ma cztery czerwone oczy.",
+      "gap": {
+        "q": "It has ___.",
+        "a": "four red eyes",
+        "options": [
+          "four red eyes",
+          "red four eyes",
+          "eyes red four"
+        ]
+      },
+      "why": "Najpierw policz oczy. Potem dodaj kolor. Na końcu powiedz, co opisujesz."
+    },
+    {
+      "id": "club-u11-guide-have-arms",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "robot",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "My robot has six arms. Ask about six arms.",
+      "scenePl": "Mój robot ma sześć rąk. Zapytaj o nie.",
+      "en": "Does it have six arms?",
+      "pl": "Czy ma sześć rąk?",
+      "gap": {
+        "q": "Does it ___ six arms?",
+        "a": "have",
+        "options": [
+          "have",
+          "has",
+          "is"
+        ]
+      },
+      "why": "„Has” należy do zdania „It has”. Jeśli pytanie zaczynasz od „Does”, wpisz „have”."
+    },
+    {
       "id": "club-u11-hear",
       "revision": 1,
       "type": "sentence",
@@ -177,10 +309,10 @@
   ],
   "provenance": {
     "preparedOn": "2026-12-20",
-    "preparedFromGit": "8950280",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
     "reviewStatus": "parent-review-required"
   },
   "lesson": {
@@ -204,32 +336,74 @@
     "words": [
       {
         "en": "eye",
-        "pl": "oko"
+        "pl": "oko",
+        "example": {
+          "en": "One blue eye.",
+          "pl": "Jedno niebieskie oko."
+        }
       },
       {
         "en": "arm",
-        "pl": "ręka"
+        "pl": "ręka",
+        "example": {
+          "en": "A long arm.",
+          "pl": "Długa ręka."
+        }
       },
       {
         "en": "leg",
-        "pl": "noga"
+        "pl": "noga",
+        "example": {
+          "en": "A short leg.",
+          "pl": "Krótka noga."
+        }
       },
       {
         "en": "head",
-        "pl": "głowa"
+        "pl": "głowa",
+        "example": {
+          "en": "A round head.",
+          "pl": "Okrągła głowa."
+        }
       },
       {
         "en": "hand",
-        "pl": "dłoń"
+        "pl": "dłoń",
+        "example": {
+          "en": "A hand with five fingers.",
+          "pl": "Dłoń z pięcioma palcami."
+        }
       },
       {
         "en": "robot",
-        "pl": "robot"
+        "pl": "robot",
+        "example": {
+          "en": "My robot can wave.",
+          "pl": "Mój robot umie machać."
+        }
       }
     ],
-    "tip": "O robocie możesz powiedzieć „it”. Jedno oko to „one eye”, a dwoje oczu to „two eyes”.",
+    "tip": "Gdy opisujesz robota, możesz zastąpić „the robot” słowem „it”. Zacznij od „It has”, a potem podaj liczbę, kolor i część ciała.",
     "say": "Build a robot in your head. How many eyes and arms does it have?",
     "example": "It has one eye and four arms.",
-    "sayPl": "Wyobraź sobie robota. Ile ma oczu i rąk?"
+    "sayPl": "Wyobraź sobie robota. Ile ma oczu i rąk?",
+    "rolePl": "Wyobraź sobie robota z rozmowy. Zakryj ostatnią linijkę. Spróbuj zgadnąć, ile robot ma rąk.",
+    "patterns": [
+      {
+        "en": "It has two eyes.",
+        "pl": "Ma dwoje oczu.",
+        "focus": "has"
+      },
+      {
+        "en": "It has two blue eyes.",
+        "pl": "Ma dwoje niebieskich oczu.",
+        "focus": "two blue eyes"
+      },
+      {
+        "en": "Does it have blue eyes?",
+        "pl": "Czy ma niebieskie oczy?",
+        "focus": "have"
+      }
+    ]
   }
 }

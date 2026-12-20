@@ -7,6 +7,138 @@
   ],
   "items": [
     {
+      "id": "club-u06-guide-animal-doctor",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "My dad helps animals. What’s his job?",
+      "scenePl": "Mój tata pomaga zwierzętom. Kim jest z zawodu?",
+      "en": "A vet.",
+      "pl": "Weterynarzem.",
+      "gap": {
+        "q": "___",
+        "a": "A vet.",
+        "options": [
+          "A vet.",
+          "A teacher.",
+          "A player."
+        ]
+      },
+      "why": "Tu chodzi o osobę, która leczy zwierzęta. To „a vet”."
+    },
+    {
+      "id": "club-u06-guide-bro",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "My sister is Mia. My brother is Sam. Who is Sam?",
+      "scenePl": "Moja siostra to Mia, a brat to Sam. Kim dla mnie jest Sam?",
+      "en": "He’s my brother.",
+      "pl": "To mój brat.",
+      "gap": {
+        "q": "He’s my ___.",
+        "a": "brother",
+        "options": [
+          "brother",
+          "dad",
+          "uncle"
+        ]
+      },
+      "why": "Brat to „brother”. W środku są litery „th”."
+    },
+    {
+      "id": "club-u06-guide-reply",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "Is she your mom?  •  Your sister",
+      "scenePl": "Czy to twoja mama? To twoja siostra.",
+      "en": "No, she’s my sister.",
+      "pl": "Nie, to moja siostra.",
+      "gap": {
+        "q": "___",
+        "a": "No, she’s my sister.",
+        "options": [
+          "No, she’s my sister.",
+          "Yes, she is.",
+          "No, he’s my dad."
+        ]
+      },
+      "why": "Zacznij od „No”. Potem powiedz „she’s my sister”."
+    },
+    {
+      "id": "club-u06-guide-point",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "This is my uncle. And that man?",
+      "scenePl": "To mój wujek. Zapytaj o mężczyznę w oddali.",
+      "en": "Who is that?",
+      "pl": "Kto to tam jest?",
+      "gap": {
+        "q": "___ is that?",
+        "a": "Who",
+        "options": [
+          "Who",
+          "What",
+          "Where"
+        ]
+      },
+      "why": "O osobę pytasz słowem „Who”. „That” wskazuje kogoś dalej."
+    },
+    {
+      "id": "club-u06-guide-switch",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "He is my brother. Your turn to ask!",
+      "scenePl": "To mój brat. Teraz ty o niego zapytaj.",
+      "en": "Is he your brother?",
+      "pl": "Czy to twój brat?",
+      "gap": {
+        "q": "___ your brother?",
+        "a": "Is he",
+        "options": [
+          "Is he",
+          "He is",
+          "Is she"
+        ]
+      },
+      "why": "W pytaniu przestaw „he” i „is”. Zacznij od „Is he”."
+    },
+    {
+      "id": "club-u06-guide-yes",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "family",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "Is she a vet?  •  Yes",
+      "scenePl": "Czy ona jest weterynarzem? Potwierdź.",
+      "en": "Yes, she is.",
+      "pl": "Tak, jest.",
+      "gap": {
+        "q": "Yes, she ___.",
+        "a": "is",
+        "options": [
+          "is",
+          "are",
+          "does"
+        ]
+      },
+      "why": "Pytanie zaczyna się od „Is she”. W odpowiedzi zmień kolejność na „she is”."
+    },
+    {
       "id": "club-u06-hear",
       "revision": 1,
       "type": "sentence",
@@ -177,10 +309,10 @@
   ],
   "provenance": {
     "preparedOn": "2026-12-20",
-    "preparedFromGit": "8950280",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original dialogues, practice and Polish explanations aligned to selected objectives in the supplied edition. Book art, recordings and scans are excluded.",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
     "reviewStatus": "parent-review-required"
   },
   "lesson": {
@@ -208,32 +340,74 @@
     "words": [
       {
         "en": "mom",
-        "pl": "mama"
+        "pl": "mama",
+        "example": {
+          "en": "My mom is a teacher.",
+          "pl": "Moja mama jest nauczycielką."
+        }
       },
       {
         "en": "dad",
-        "pl": "tata"
+        "pl": "tata",
+        "example": {
+          "en": "This is my dad.",
+          "pl": "To mój tata."
+        }
       },
       {
         "en": "sister",
-        "pl": "siostra"
+        "pl": "siostra",
+        "example": {
+          "en": "My sister is ten.",
+          "pl": "Moja siostra ma dziesięć lat."
+        }
       },
       {
         "en": "brother",
-        "pl": "brat"
+        "pl": "brat",
+        "example": {
+          "en": "He’s my brother.",
+          "pl": "To mój brat."
+        }
       },
       {
         "en": "uncle",
-        "pl": "wujek"
+        "pl": "wujek",
+        "example": {
+          "en": "My uncle is a vet.",
+          "pl": "Mój wujek jest weterynarzem."
+        }
       },
       {
         "en": "vet",
-        "pl": "weterynarz"
+        "pl": "weterynarz",
+        "example": {
+          "en": "A vet helps animals.",
+          "pl": "Weterynarz pomaga zwierzętom."
+        }
       }
     ],
-    "tip": "O osobę zapytaj „Who’s this?”. Gdy chcesz zgadnąć, możesz zapytać „Is she your sister?”.",
+    "tip": "Jeśli nie wiesz, kto to jest, zapytaj „Who’s this?”. Jeśli masz już pomysł, zacznij pytanie od „Is”. Zobacz, jak „she is” zmienia się w „is she”.",
     "say": "This is Sam. He’s your brother. Is he your uncle?",
     "example": "No, he isn’t. He’s my brother.",
-    "sayPl": "Sam jest twoim bratem. Ktoś pyta, czy to twój wujek. Co odpowiesz?"
+    "sayPl": "Sam jest twoim bratem. Ktoś pyta, czy to twój wujek. Co odpowiesz?",
+    "rolePl": "Wyobraź sobie rodzinne zdjęcie. Wskaż kogoś i zapytaj, kto to jest. Potem spróbuj zgadnąć, czy to tata.",
+    "patterns": [
+      {
+        "en": "She is my sister.",
+        "pl": "To moja siostra.",
+        "focus": "She is"
+      },
+      {
+        "en": "Is she your sister?",
+        "pl": "Czy to twoja siostra?",
+        "focus": "Is she"
+      },
+      {
+        "en": "Yes, she is.",
+        "pl": "Tak, to ona.",
+        "focus": "is"
+      }
+    ]
   }
 }

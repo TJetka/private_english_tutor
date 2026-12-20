@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildSession,
   activities,
+  addPracticeTime,
   weekFor,
   logbook,
   lessonOverview,
@@ -54,7 +55,12 @@ test("12 lessons have complete models and reconstructable answers, with all 80 p
   for (const unit of course.units) {
     const tasks = activities(unit);
     assert.deepEqual(
-      tasks.map((i) => i.kind),
+      tasks.slice(0, 6).map((i) => i.stage),
+      ["words", "words", "phrases", "phrases", "grammar", "grammar"],
+    );
+    assert.equal(tasks.length, 14);
+    assert.deepEqual(
+      tasks.slice(6).map((i) => i.kind),
       ["listen", "gap", "order", "gap", "spell", "gap", "order", "spell"],
     );
     for (const i of tasks) {
@@ -80,9 +86,9 @@ test("jumping directly into any lesson starts there and never creates earlier hi
       tasks.filter((i) => core.includes(i)),
       core,
     );
-    assert.equal(tasks.length, 8 + Number(index > 0));
+    assert.equal(tasks.length, 14 + Number(index > 0));
     if (index)
-      assert.ok(activities(course.units[index - 1]).includes(tasks[2]));
+      assert.ok(activities(course.units[index - 1]).includes(tasks[6]));
     assert.deepEqual(events, {});
     assert.deepEqual(
       buildSession(course, events, unit.id, { challenge: true }),
@@ -104,10 +110,10 @@ test("an overdue backlog cannot replace the current topic or exceed two recap qu
     today,
     random: seededRandom(),
   });
-  assert.equal(list.length, 10);
+  assert.equal(list.length, 16);
   assert.equal(list.filter((i) => past.includes(i)).length, 2);
   assert.equal(new Set(list).size, list.length);
-  assert.equal(list.filter((i) => i.id.startsWith("club-u10")).length, 8);
+  assert.equal(list.filter((i) => i.id.startsWith("club-u10")).length, 14);
 });
 test("a fresh success is not repeated as filler; a missed item comes back when due", () => {
   const target = activities(course.units[0])[4];
@@ -316,7 +322,7 @@ test("missed and assisted work outranks equally due independent answers", () => 
     today,
     random: seededRandom(),
   });
-  assert.deepEqual(new Set(list.slice(2, 4)), new Set([past[2], past[4]]));
+  assert.deepEqual(new Set(list.slice(6, 8)), new Set([past[2], past[4]]));
 });
 test("resume after a mistake, correction, and second miss never invents or loses answers", () => {
   const list = activities(course.units[5]);
@@ -380,4 +386,31 @@ test("completion checklist keeps the last full finish separate from replays, cha
   assert.equal(summary[2].entry.total, 0);
   assert.equal(practiceTime(560000), "9 min 20 s");
   assert.equal(practiceTime(undefined), "");
+});
+test("teaching examples and highlights cover every stage and never change challenge length", () => {
+  for (const unit of course.units) {
+    const l = unit.lesson;
+    assert.ok(l.words.every((w) => w.example.en && w.example.pl));
+    assert.ok(l.patterns.every((p) => p.en.includes(p.focus)));
+    assert.ok(
+      buildSession(course, {}, unit.id, { challenge: true }).every(
+        (i) => !i.stage,
+      ),
+    );
+  }
+  for (const change of [
+    (l) => (l.patterns[0].focus = "absent"),
+    (l) => delete l.words[0].example,
+  ]) {
+    const broken = structuredClone(course);
+    change(broken.units[0].lesson);
+    assert.throws(() => validateCourse(broken), /teaching sequence/);
+  }
+});
+test("practice time ignores hidden intervals and caps idle time without enforcing a minimum", () => {
+  assert.equal(addPracticeTime(0, null, 138000), 0);
+  assert.equal(addPracticeTime(900, 1000, 5100), 5000);
+  assert.equal(addPracticeTime(1000, 0, 600000), 91000);
+  assert.equal(addPracticeTime(900, 5000, 2000), 900);
+  assert.equal(addPracticeTime(86400000, 0, 99), 86400000);
 });

@@ -4,7 +4,7 @@
 
 If introductions are easy, open **9 · Whose pet?** and let the learner choose **Start** or **Challenge**. If the question *Does Mia have a dog?* is already comfortable, try the clues in lessons 10–12. The numbers describe a teaching order. They do not measure ability.
 
-Each lesson opens with a short conversation and a word bank. A full round has eight tasks, plus up to two earlier questions. **Challenge** uses the last three tasks. End by trying the spoken prompt before opening **Example**. The optional checks below use a slightly different situation and can be done without the app. No parent entry is required.
+Allow about ten minutes. Start with word cards and examples, try a dialogue with the Polish hidden, then compare the highlighted grammar patterns. Each part leads into two questions. Eight mixed tasks bring the total to 14, plus up to two earlier questions. **Challenge** uses the last three tasks. End by trying the spoken prompt before opening **Example**. The optional checks below use a slightly different situation and can be done without the app. No parent entry is required.
 
 ## 1–4 · Talk and play
 
