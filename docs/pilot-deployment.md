@@ -1,4 +1,12 @@
-# Pilot deployment and operations
+# English Club deployment and operations
+
+## 20 December 2026 · English Club 2.1.0
+
+The parent approved the reviewed lessons at `14b68c9`. Release commit `76254b7` on `main` published course `2026.12-lessons.2` at [English Club](https://tjetka.github.io/private_english_tutor/). All 22 public runtime assets matched their release SHA-256 hashes and expected MIME types. Automated browser checks completed all 12 lessons at tablet width. At both 320 and 820 px they exercised a mistake, a hint, a reload, a short challenge, switching players and sharing previews using isolated synthetic profiles. Physical device audio and actual learning time remain unverified.
+
+New profiles start locally. A previously synced pilot learner or a full pilot link retains the previous sync choice, including an explicit opt-out. The deployed pilot Worker and its KV binding were unchanged. Its health endpoint reported storage configured. Automatic parent bookmarks remain disabled in the initial Pages release while the [separate Worker update](parent-log.md#release-checklist-for-the-maintainer) awaits private account authentication. All 15 Worker tests passed against the locally bundled candidate. No learner data or private codes belong in the repository.
+
+## 28 September 2026 · Historical pilot release
 
 The parent approved the pilot and publication on **28 September 2026**, then manually deployed the prepared Worker through the private Opera dashboard. The deployed v2 API and live client acceptance checks passed. The frontend release is app `2.0.0-pilot.1`, course `2026.09-pilot.1`, published from `main` at [English Trainer](https://tjetka.github.io/private_english_tutor/). No further content approval is needed for this reviewed release.
 
