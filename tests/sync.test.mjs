@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  initialSyncUrl,
   syncProfile,
   validateBackup,
   validateSyncUrl,
@@ -149,4 +150,30 @@ test("URL configuration supports disabling and rejects credentials or paths", ()
     "https://sync.invalid/p/key",
   ])
     assert.throws(() => validateSyncUrl(url));
+});
+
+test("pilot profiles retain sync and opt-outs while fresh nicknames and previews remain local", () => {
+  const config = { releaseStatus: "approved", pilotSyncUrl: base, syncUrl: "" };
+  const pilot = { a: { courseVersion: "2026.09-pilot.1" } };
+  assert.equal(initialSyncUrl(config, pilot, false, null), base);
+  assert.equal(initialSyncUrl(config, {}, true, null), base);
+  assert.equal(initialSyncUrl(config, pilot, true, ""), "");
+  assert.equal(
+    initialSyncUrl(config, pilot, false, "https://custom.invalid"),
+    "https://custom.invalid",
+  );
+  assert.equal(initialSyncUrl(config, {}, false, base), "");
+  assert.equal(
+    initialSyncUrl({ ...config, familyPreview: true }, pilot, true, base),
+    "",
+  );
+  assert.equal(
+    initialSyncUrl(
+      { ...config, releaseStatus: "parent-review-required" },
+      pilot,
+      true,
+      base,
+    ),
+    "",
+  );
 });

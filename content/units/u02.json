@@ -6,13 +6,12 @@
     21
   ],
   "provenance": {
-    "preparedOn": "2026-09-27",
-    "preparedFromGit": "59257ca",
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
-    "method": "Original practice adapted to the learning objectives of the supplied book; no page scans or recordings distributed.",
-    "reviewStatus": "parent-approved",
-    "approvedOn": "2026-09-28"
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
+    "reviewStatus": "parent-review-required"
   },
   "grammar": "His name… = jego imię…; Her name… = jej imię… . Polecenie zaczynamy od czynności: Open your book. Sit down. Znaczenie zdania po polsku podpowiada, o którą osobę lub czynność chodzi.",
   "items": [
@@ -367,6 +366,392 @@
           "close"
         ]
       }
+    },
+    {
+      "id": "club-u02-guide-door",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "words",
+      "kind": "gap",
+      "scene": "The door is open. It’s cold!",
+      "scenePl": "Drzwi są otwarte. Zimno tu!",
+      "en": "Close the door, please.",
+      "pl": "Zamknij drzwi, proszę.",
+      "gap": {
+        "q": "___ the door, please.",
+        "a": "Close",
+        "options": [
+          "Close",
+          "Sit",
+          "Stand"
+        ]
+      },
+      "why": "Żeby poprosić o zamknięcie drzwi, zacznij od „Close”."
+    },
+    {
+      "id": "club-u02-guide-up",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "No more sitting!",
+      "scenePl": "Koniec siedzenia!",
+      "en": "Stand up, please.",
+      "pl": "Wstań, proszę.",
+      "gap": {
+        "q": "Stand ___, please.",
+        "a": "up",
+        "options": [
+          "up",
+          "down",
+          "in"
+        ]
+      },
+      "why": "„Stand up” to „wstań”. Drugie słowo ma dwie litery."
+    },
+    {
+      "id": "club-u02-guide-polite",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "A chair for Mia.",
+      "scenePl": "Krzesło dla Mii. Poproś, żeby usiadła.",
+      "en": "Sit down, please.",
+      "pl": "Usiądź, proszę.",
+      "gap": {
+        "q": "Sit ___, please.",
+        "a": "down",
+        "options": [
+          "down",
+          "up",
+          "book"
+        ]
+      },
+      "why": "Zacznij od „Sit down”. Na końcu dodaj uprzejme „please”."
+    },
+    {
+      "id": "club-u02-guide-meet",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "phrases",
+      "kind": "listen",
+      "scene": "This is Jo. What’s her name?",
+      "scenePl": "To Jo. Jak ona ma na imię?",
+      "en": "Her name is Jo.",
+      "pl": "Ma na imię Jo.",
+      "gap": {
+        "q": "___",
+        "a": "Her name is Jo.",
+        "options": [
+          "Her name is Jo.",
+          "His name is Tom.",
+          "Sit down, Jo."
+        ]
+      },
+      "why": "Pytanie zaczyna się od „What’s her name?”. Odpowiedz „Her name is…” i dodaj imię."
+    },
+    {
+      "id": "club-u02-guide-boy",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "He’s our new teacher.",
+      "scenePl": "To nasz nowy nauczyciel.",
+      "en": "What’s his name?",
+      "pl": "Jak on ma na imię?",
+      "gap": {
+        "q": "What’s ___ name?",
+        "a": "his",
+        "options": [
+          "his",
+          "he",
+          "her"
+        ]
+      },
+      "why": "„He” zamień na „his”, gdy pytasz o jego imię."
+    },
+    {
+      "id": "club-u02-guide-girl",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "She’s our new teacher.",
+      "scenePl": "To nasza nowa nauczycielka.",
+      "en": "What’s her name?",
+      "pl": "Jak ona ma na imię?",
+      "gap": {
+        "q": "What’s ___ name?",
+        "a": "her",
+        "options": [
+          "her",
+          "she",
+          "his"
+        ]
+      },
+      "why": "„Jej imię” to „her name”. Wpisz pierwsze z tych słów."
+    },
+    {
+      "id": "club-u02-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "listen",
+      "scene": "Please open your book.",
+      "scenePl": "Otwórz książkę, proszę.",
+      "en": "Open it.",
+      "pl": "Otwórz ją.",
+      "gap": {
+        "q": "___",
+        "a": "Open it.",
+        "options": [
+          "Open it.",
+          "Close it.",
+          "Stand up."
+        ]
+      },
+      "why": "„Open” znaczy „otwórz”. „Close” to „zamknij”."
+    },
+    {
+      "id": "club-u02-mia",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "gap",
+      "scene": "This is Mia. She’s nine.",
+      "scenePl": "To Mia. Ma dziewięć lat.",
+      "en": "Her name is Mia.",
+      "pl": "Ona ma na imię Mia.",
+      "gap": {
+        "q": "___ name is Mia.",
+        "a": "Her",
+        "options": [
+          "Her",
+          "His",
+          "She"
+        ]
+      },
+      "why": "„She” to „ona”. Przed „name” potrzebujesz słowa „her”, czyli „jej”."
+    },
+    {
+      "id": "club-u02-book",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "order",
+      "scene": "Time to read!",
+      "scenePl": "Czas na czytanie. Poproś o otwarcie książki.",
+      "en": "Open your book.",
+      "pl": "Otwórz książkę.",
+      "gap": {
+        "q": "___ your book.",
+        "a": "Open",
+        "options": [
+          "Open",
+          "Close",
+          "Sit"
+        ]
+      },
+      "why": "Najpierw powiedz, co zrobić. Potem dodaj „your book”."
+    },
+    {
+      "id": "club-u02-sit",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "gap",
+      "scene": "Here’s a chair.",
+      "scenePl": "Tu masz krzesło. Poproś, żeby ktoś usiadł.",
+      "en": "Sit down, please.",
+      "pl": "Usiądź, proszę.",
+      "gap": {
+        "q": "Sit ___, please.",
+        "a": "down",
+        "options": [
+          "down",
+          "up",
+          "open"
+        ]
+      },
+      "why": "„Sit down” to „usiądź”. „Stand up” to „wstań”."
+    },
+    {
+      "id": "club-u02-leo",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "spell",
+      "scene": "He’s Leo.",
+      "scenePl": "To Leo. Jak ma na imię?",
+      "en": "His name is Leo.",
+      "pl": "On ma na imię Leo.",
+      "gap": {
+        "q": "___ name is Leo.",
+        "a": "His",
+        "options": [
+          "His",
+          "Her",
+          "He"
+        ]
+      },
+      "why": "„He” znaczy „on”. Jego imię to „his name”."
+    },
+    {
+      "id": "club-u02-teacher",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "gap",
+      "scene": "Jo is the teacher. She says, “Stand up!” What do you do?",
+      "scenePl": "Nauczycielka mówi „Wstań!”. Co zrobisz?",
+      "en": "I stand up.",
+      "pl": "Wstaję.",
+      "gap": {
+        "q": "___",
+        "a": "I stand up.",
+        "options": [
+          "I stand up.",
+          "I sit down.",
+          "I open my book."
+        ]
+      },
+      "why": "„Stand up” usłyszysz, gdy masz wstać z krzesła."
+    },
+    {
+      "id": "club-u02-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "order",
+      "scene": "She’s a new player.",
+      "scenePl": "To nowa zawodniczka. Zapytaj o jej imię.",
+      "en": "What’s her name?",
+      "pl": "Jak ona ma na imię?",
+      "gap": {
+        "q": "What’s ___ name?",
+        "a": "her",
+        "options": [
+          "her",
+          "his",
+          "she"
+        ]
+      },
+      "why": "Zacznij od „What’s”. Potem dodaj „her name”."
+    },
+    {
+      "id": "club-u02-reverse",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "classroom-talk",
+      "kind": "spell",
+      "scene": "Open your book. Now do the opposite.",
+      "scenePl": "Otwórz książkę. Teraz zrób odwrotnie.",
+      "en": "Close your book.",
+      "pl": "Zamknij książkę.",
+      "gap": {
+        "q": "___ your book.",
+        "a": "Close",
+        "options": [
+          "Close",
+          "Find",
+          "Open"
+        ]
+      },
+      "why": "Gdy kończysz czytać, zamykasz książkę. „Zamknij” to „close”."
     }
-  ]
+  ],
+  "lesson": {
+    "title": "At school",
+    "goal": "Be the teacher.",
+    "goalPl": "Teraz ty prowadzisz lekcję.",
+    "model": [
+      {
+        "en": "This is Mia. Open your book, Mia.",
+        "pl": "To Mia. Otwórz książkę, Mia."
+      },
+      {
+        "en": "What’s her name?",
+        "pl": "Jak ona ma na imię?"
+      },
+      {
+        "en": "Her name is Mia.",
+        "pl": "Ma na imię Mia."
+      }
+    ],
+    "words": [
+      {
+        "en": "book",
+        "pl": "książka",
+        "example": {
+          "en": "Open your book.",
+          "pl": "Otwórz książkę."
+        }
+      },
+      {
+        "en": "close",
+        "pl": "zamknij",
+        "example": {
+          "en": "Close the door.",
+          "pl": "Zamknij drzwi."
+        }
+      },
+      {
+        "en": "stand up",
+        "pl": "wstań",
+        "example": {
+          "en": "Stand up, Sam.",
+          "pl": "Wstań, Sam."
+        }
+      },
+      {
+        "en": "sit down",
+        "pl": "usiądź",
+        "example": {
+          "en": "Sit down, please.",
+          "pl": "Usiądź, proszę."
+        }
+      },
+      {
+        "en": "his",
+        "pl": "jego",
+        "example": {
+          "en": "His name is Tom.",
+          "pl": "On ma na imię Tom."
+        }
+      },
+      {
+        "en": "her",
+        "pl": "jej",
+        "example": {
+          "en": "Her name is Jo.",
+          "pl": "Ona ma na imię Jo."
+        }
+      }
+    ],
+    "tip": "„He” to „on”, a „she” to „ona”. Jeśli mówisz o imieniu, użyj „his name” (jego imię) albo „her name” (jej imię).",
+    "say": "Meet Leo. What’s his name? Now tell Leo to sit down.",
+    "example": "His name is Leo. Sit down, Leo.",
+    "sayPl": "Przedstaw Leo. Potem poproś go, żeby usiadł.",
+    "rolePl": "Teraz ty uczysz. Poproś Mię, żeby otworzyła książkę. Potem przedstaw ją klasie.",
+    "patterns": [
+      {
+        "en": "He’s Leo. His name is Leo.",
+        "pl": "To Leo. Tak ma na imię.",
+        "focus": "His"
+      },
+      {
+        "en": "She’s Mia. Her name is Mia.",
+        "pl": "To Mia. Tak ma na imię.",
+        "focus": "Her"
+      }
+    ]
+  }
 }

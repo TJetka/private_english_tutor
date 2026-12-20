@@ -1,3 +1,8 @@
+import {
+  familyEndpoint,
+  parentLink,
+  readParentLog,
+} from "../src/parent-log.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index.mjs";
@@ -198,4 +203,239 @@ test("legacy backup restore never deletes pilot events in the shared namespace",
     (await (await worker.fetch(new Request(endpoint), env)).json()).events,
     [e],
   );
+});
+
+const familyURL = "https://worker.invalid/v2/family";
+const setupCode = "synthetic-local-setup-for-tests-only";
+const familyOrigin = "https://tjetka.github.io";
+const sample = {
+  alias: "Fox",
+  rows: [
+    {
+      unitId: "u10",
+      day: "2026-12-20",
+      total: 15,
+      independent: 12,
+      helped: 2,
+      missed: 1,
+      activeMs: 544222,
+    },
+  ],
+};
+function requestFamily(
+  env,
+  method,
+  credential,
+  body,
+  reader,
+  origin = familyOrigin,
+) {
+  return worker.fetch(
+    new Request(familyURL, {
+      method,
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        ...(credential ? { Authorization: "Bearer " + credential } : {}),
+        ...(reader ? { "X-Reader": reader } : {}),
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    }),
+    env,
+  );
+}
+const familyEnv = () => ({ PROGRESS: new KV(), PARENT_SETUP_CODE: setupCode });
+test("family log requires explicit enrollment and never accepts public results", async () => {
+  const env = familyEnv();
+  assert.equal(
+    (await requestFamily({ PROGRESS: env.PROGRESS }, "POST", setupCode, sample))
+      .status,
+    503,
+  );
+  assert.equal((await requestFamily(env, "POST", null, sample)).status, 403);
+  assert.equal(
+    (await requestFamily(env, "POST", "incorrect", sample)).status,
+    403,
+  );
+  assert.equal(
+    (
+      await requestFamily(
+        env,
+        "POST",
+        setupCode,
+        sample,
+        null,
+        "https://other.invalid",
+      )
+    ).status,
+    403,
+  );
+  assert.equal((await requestFamily(env, "GET")).status, 403);
+  assert.equal((await requestFamily(env, "PUT", null, sample)).status, 403);
+  assert.equal((await requestFamily(env, "PATCH")).status, 405);
+  const preflight = await requestFamily(env, "OPTIONS");
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get("Access-Control-Allow-Origin"),
+    familyOrigin,
+  );
+  assert.equal(env.PROGRESS.writes, 0);
+});
+test("parent bookmark is read-only, scoped, refreshable and revocable", async () => {
+  const env = familyEnv();
+  const created = await requestFamily(env, "POST", setupCode, {
+    alias: "Fox",
+    rows: [],
+  });
+  assert.equal(created.status, 201);
+  const { reader, writer } = await created.json();
+  assert.ok(reader.length === 64 && writer.length === 64 && reader !== writer);
+  const second = await (
+    await requestFamily(env, "POST", setupCode, { alias: "Owl", rows: [] })
+  ).json();
+  for (const secret of [reader, writer, setupCode])
+    assert.ok(!JSON.stringify([...env.PROGRESS.values]).includes(secret));
+  for (const verb of ["PUT", "DELETE"]) {
+    assert.equal(
+      (await requestFamily(env, verb, reader, sample, reader)).status,
+      403,
+    );
+    assert.equal(
+      (await requestFamily(env, verb, second.writer, sample, reader)).status,
+      403,
+    );
+  }
+  assert.equal((await requestFamily(env, "GET", writer)).status, 404);
+  assert.equal(
+    (await requestFamily(env, "PUT", writer, sample, reader)).status,
+    204,
+  );
+  const result = await requestFamily(env, "GET", reader);
+  assert.equal(result.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await result.json(), sample);
+  assert.deepEqual(
+    await (await worker.fetch(new Request(endpoint), env)).json(),
+    { schemaVersion: 2, events: [], cursor: "" },
+  );
+  assert.equal(
+    (await requestFamily(env, "DELETE", writer, undefined, reader)).status,
+    204,
+  );
+  assert.equal((await requestFamily(env, "GET", reader)).status, 404);
+  assert.equal(
+    (await requestFamily(env, "PUT", writer, sample, reader)).status,
+    404,
+  );
+  assert.deepEqual(
+    await (await requestFamily(env, "GET", second.reader)).json(),
+    { alias: "Owl", rows: [] },
+  );
+});
+test("family storage rejects malformed, oversize and extra data, including raw answers", async () => {
+  const env = familyEnv();
+  const [row] = sample.rows;
+  for (const data of [
+    { ...sample, profileKey: "synthetic" },
+    { ...sample, alias: "<script>" },
+    { ...sample, alias: "x".repeat(5000) },
+    { ...sample, rows: [row, row] },
+    { ...sample, rows: Array(13).fill(row) },
+    ...[
+      { unitId: "u08" },
+      { day: "2026-02-31" },
+      { total: 3, independent: 0 },
+      { independent: -1 },
+      { activeMs: 0.1 },
+      { missed: 3 },
+      { answer: "typed" },
+    ].map((changes) => ({ ...sample, rows: [{ ...row, ...changes }] })),
+  ])
+    assert.equal(
+      (await requestFamily(env, "POST", setupCode, data)).status,
+      400,
+    );
+  assert.equal(env.PROGRESS.writes, 0);
+  const { reader, writer } = await (
+    await requestFamily(env, "POST", setupCode, sample)
+  ).json();
+  assert.equal(
+    (await requestFamily(env, "PUT", writer, { ...sample, note: "no" }, reader))
+      .status,
+    400,
+  );
+  assert.deepEqual(
+    await (await requestFamily(env, "GET", reader)).json(),
+    sample,
+  );
+});
+
+test("parent client retries an offline finish once, isolates players and never sends learner credentials", async (t) => {
+  const env = familyEnv();
+  const storage = new Map();
+  const local = {
+    getItem: (k) => storage.get(k) ?? null,
+    setItem: (k, v) => storage.set(k, v),
+    removeItem: (k) => storage.delete(k),
+  };
+  const target = { url: familyURL, preview: false };
+  const link = parentLink(target, "synthetic-profile", local);
+  let offline = false,
+    requests = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests++;
+    assert.equal(url, familyURL);
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.redirect, "error");
+    assert.ok(!JSON.stringify(options).includes("synthetic-profile"));
+    if (offline) throw new Error("Offline");
+    return worker.fetch(new Request(url, options), env);
+  });
+  const empty = { alias: "Fox", rows: [] };
+  await link.update(sample);
+  assert.equal(requests, 0);
+  await link.connect(empty, setupCode);
+  assert.ok(!JSON.stringify([...storage]).includes(setupCode));
+  assert.equal(parentLink(target, "another-player", local).reader(), undefined);
+  const reader = link.reader();
+  assert.deepEqual(await readParentLog(target, reader), empty);
+  offline = true;
+  await assert.rejects(link.update(sample));
+  await assert.rejects(link.disconnect());
+  assert.ok(link.reader() === reader);
+  offline = false;
+  const restarted = parentLink(target, "synthetic-profile", local);
+  assert.equal(await restarted.update(sample), true);
+  const count = requests;
+  assert.equal(await restarted.update(sample), false);
+  assert.equal(requests, count);
+  assert.deepEqual(await readParentLog(target, reader), sample);
+  await restarted.disconnect();
+  assert.equal(link.reader(), undefined);
+  await assert.rejects(readParentLog(target, reader));
+});
+test("family log stays off in review or on an unexpected host, regardless of pilot settings", () => {
+  const site = new URL("https://tjetka.github.io/private_english_tutor/");
+  const local = new URL("http://127.0.0.1:8180/");
+  const config = {
+    familyLogUrl: "https://eng-sync.t-jetka.workers.dev",
+    releaseStatus: "approved",
+  };
+  assert.ok(familyEndpoint(config, site));
+  assert.equal(
+    familyEndpoint(
+      { ...config, releaseStatus: "parent-review-required" },
+      site,
+    ),
+    null,
+  );
+  assert.equal(
+    familyEndpoint({ ...config, familyLogUrl: "https://other.invalid" }, site),
+    null,
+  );
+  assert.equal(familyEndpoint(config, local), null);
+  assert.equal(familyEndpoint({ familyPreview: true }, site), null);
+  assert.deepEqual(familyEndpoint({ familyPreview: true }, local), {
+    url: local.origin + "/v2/family",
+    preview: true,
+  });
 });

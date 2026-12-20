@@ -1,0 +1,413 @@
+{
+  "id": "u04",
+  "title": "Lost and found",
+  "pages": [
+    28,
+    37
+  ],
+  "items": [
+    {
+      "id": "club-u04-guide-kit",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "words",
+      "kind": "listen",
+      "scene": "My pencil is blue. My book is green. What color is my pencil?",
+      "scenePl": "Mój ołówek jest niebieski, a książka zielona. Jakiego koloru jest ołówek?",
+      "en": "Blue.",
+      "pl": "Niebieski.",
+      "gap": {
+        "q": "___",
+        "a": "Blue.",
+        "options": [
+          "Blue.",
+          "Green.",
+          "Red."
+        ]
+      },
+      "why": "„Pencil” to ołówek. Jego kolor usłyszysz w pierwszym zdaniu."
+    },
+    {
+      "id": "club-u04-guide-tool",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "words",
+      "kind": "spell",
+      "scene": "I draw with it.  ✏️",
+      "scenePl": "Używam go do rysowania.",
+      "en": "It’s a pencil.",
+      "pl": "To ołówek.",
+      "gap": {
+        "q": "It’s a ___.",
+        "a": "pencil",
+        "options": [
+          "pencil",
+          "ball",
+          "book"
+        ]
+      },
+      "why": "W słowie „pencil” po „pen” dopisz „cil”."
+    },
+    {
+      "id": "club-u04-guide-red",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "phrases",
+      "kind": "gap",
+      "scene": "What color is your book?  •  🔴",
+      "scenePl": "Jakiego koloru jest twoja książka? Jest czerwona.",
+      "en": "It’s red.",
+      "pl": "Jest czerwona.",
+      "gap": {
+        "q": "___",
+        "a": "It’s red.",
+        "options": [
+          "It’s red.",
+          "It’s a book.",
+          "They’re blue."
+        ]
+      },
+      "why": "Pytanie o kolor poznasz po „What color”. Czerwony to „red”."
+    },
+    {
+      "id": "club-u04-guide-ask",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "phrases",
+      "kind": "order",
+      "scene": "My ball is green.",
+      "scenePl": "Moja piłka jest zielona. Zapytaj o kolor piłki.",
+      "en": "What color is the ball?",
+      "pl": "Jakiego koloru jest piłka?",
+      "gap": {
+        "q": "What ___ is the ball?",
+        "a": "color",
+        "options": [
+          "color",
+          "old",
+          "name"
+        ]
+      },
+      "why": "Zacznij od „What color”. Potem zapytaj „is the ball?”."
+    },
+    {
+      "id": "club-u04-guide-this",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "grammar",
+      "kind": "gap",
+      "scene": "One ball in my hand.",
+      "scenePl": "Trzymam jedną piłkę.",
+      "en": "What’s this?",
+      "pl": "Co to jest?",
+      "gap": {
+        "q": "What’s ___?",
+        "a": "this",
+        "options": [
+          "this",
+          "these",
+          "they"
+        ]
+      },
+      "why": "Piłka jest jedna i masz ją przy sobie. Wskaż ją słowem „this”."
+    },
+    {
+      "id": "club-u04-guide-answer",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "stage": "grammar",
+      "kind": "spell",
+      "scene": "What are these? Two erasers.",
+      "scenePl": "Co to jest? Dwie gumki do ścierania.",
+      "en": "They are erasers.",
+      "pl": "To gumki do ścierania.",
+      "gap": {
+        "q": "They ___ erasers.",
+        "a": "are",
+        "options": [
+          "are",
+          "is",
+          "am"
+        ]
+      },
+      "why": "„They’re” możesz rozwinąć do dwóch słów. To „they are”."
+    },
+    {
+      "id": "club-u04-hear",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "listen",
+      "scene": "What color is the ball?",
+      "scenePl": "Jakiego koloru jest piłka?",
+      "en": "It’s green.",
+      "pl": "Jest zielona.",
+      "gap": {
+        "q": "___",
+        "a": "It’s green.",
+        "options": [
+          "It’s green.",
+          "It’s a ball.",
+          "They’re pencils."
+        ]
+      },
+      "why": "„What color” to pytanie o kolor. „Green” znaczy „zielony”."
+    },
+    {
+      "id": "club-u04-one",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "gap",
+      "scene": "One pencil.",
+      "scenePl": "Jeden ołówek.",
+      "en": "It’s a pencil.",
+      "pl": "To ołówek.",
+      "gap": {
+        "q": "___ a pencil.",
+        "a": "It’s",
+        "options": [
+          "It’s",
+          "They’re",
+          "I’m"
+        ]
+      },
+      "why": "Jeden ołówek to jedna rzecz. Powiedz „It’s a pencil”."
+    },
+    {
+      "id": "club-u04-color",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "order",
+      "scene": "It’s blue.",
+      "scenePl": "Jest niebieska. Zapytaj o kolor.",
+      "en": "What color is it?",
+      "pl": "Jakiego jest koloru?",
+      "gap": {
+        "q": "What ___ is it?",
+        "a": "color",
+        "options": [
+          "color",
+          "name",
+          "old"
+        ]
+      },
+      "why": "„What color” trzymaj razem. Potem dodaj „is it?”."
+    },
+    {
+      "id": "club-u04-eraser",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "gap",
+      "scene": "What’s this?",
+      "scenePl": "Co to jest?",
+      "en": "It’s an eraser.",
+      "pl": "To gumka do ścierania.",
+      "gap": {
+        "q": "It’s ___ eraser.",
+        "a": "an",
+        "options": [
+          "an",
+          "a",
+          "two"
+        ]
+      },
+      "why": "„Eraser” zaczyna się od samogłoski, którą słychać. Dlatego mówimy „an eraser”."
+    },
+    {
+      "id": "club-u04-many",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "spell",
+      "scene": "Two pencils, here in my hand.",
+      "scenePl": "Dwa ołówki obok ciebie. Zapytaj, co to jest.",
+      "en": "What are these?",
+      "pl": "Co to za rzeczy tutaj?",
+      "gap": {
+        "q": "What are ___?",
+        "a": "these",
+        "options": [
+          "these",
+          "this",
+          "it"
+        ]
+      },
+      "why": "Gdy wskazujesz kilka rzeczy tuż przy sobie, użyj „these”."
+    },
+    {
+      "id": "club-u04-find",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "gap",
+      "scene": "Leo has a red ball. Jo has a green ball. What color is Leo’s ball?",
+      "scenePl": "Leo ma czerwoną piłkę, a Jo zieloną. Jakiego koloru jest piłka Leo?",
+      "en": "It’s red.",
+      "pl": "Jest czerwona.",
+      "gap": {
+        "q": "___",
+        "a": "It’s red.",
+        "options": [
+          "It’s red.",
+          "It’s green.",
+          "It’s blue."
+        ]
+      },
+      "why": "Sprawdź pierwsze zdanie. „A red ball” to czerwona piłka."
+    },
+    {
+      "id": "club-u04-pair",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "order",
+      "scene": "What are these?  •  2",
+      "scenePl": "Co to jest? Widzisz dwa niebieskie ołówki.",
+      "en": "They’re two blue pencils.",
+      "pl": "To dwa niebieskie ołówki.",
+      "gap": {
+        "q": "They’re ___ blue pencils.",
+        "a": "two",
+        "options": [
+          "two",
+          "a",
+          "one"
+        ]
+      },
+      "why": "Najpierw podaj liczbę, potem kolor i rzecz. „Two blue pencils”."
+    },
+    {
+      "id": "club-u04-mix",
+      "revision": 1,
+      "type": "sentence",
+      "skill": "things",
+      "kind": "spell",
+      "scene": "Blue + yellow = ?",
+      "scenePl": "Niebieski i żółty. Jaki kolor farby wyjdzie?",
+      "en": "Green.",
+      "pl": "Zielony.",
+      "gap": {
+        "q": "___.",
+        "a": "Green",
+        "options": [
+          "Green",
+          "Red",
+          "Blue"
+        ]
+      },
+      "why": "Wyjdzie zielony. W słowie „green” są dwa „e”."
+    }
+  ],
+  "provenance": {
+    "preparedOn": "2026-12-20",
+    "preparedFromGit": "6ed2754",
+    "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
+    "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
+    "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
+    "reviewStatus": "parent-review-required"
+  },
+  "lesson": {
+    "title": "Lost and found",
+    "goal": "Find the right ball.",
+    "goalPl": "Znajdź piłkę, której szuka Leo.",
+    "model": [
+      {
+        "en": "What’s this?",
+        "pl": "Co to jest?"
+      },
+      {
+        "en": "It’s a ball.",
+        "pl": "To piłka."
+      },
+      {
+        "en": "What color is it?",
+        "pl": "Jakiego jest koloru?"
+      },
+      {
+        "en": "It’s blue.",
+        "pl": "Jest niebieska."
+      }
+    ],
+    "words": [
+      {
+        "en": "red",
+        "pl": "czerwony",
+        "example": {
+          "en": "A red pencil.",
+          "pl": "Czerwony ołówek."
+        }
+      },
+      {
+        "en": "blue",
+        "pl": "niebieski",
+        "example": {
+          "en": "A blue ball.",
+          "pl": "Niebieska piłka."
+        }
+      },
+      {
+        "en": "green",
+        "pl": "zielony",
+        "example": {
+          "en": "A green book.",
+          "pl": "Zielona książka."
+        }
+      },
+      {
+        "en": "ball",
+        "pl": "piłka",
+        "example": {
+          "en": "My ball is red.",
+          "pl": "Moja piłka jest czerwona."
+        }
+      },
+      {
+        "en": "pencil",
+        "pl": "ołówek",
+        "example": {
+          "en": "I draw with a pencil.",
+          "pl": "Rysuję ołówkiem."
+        }
+      },
+      {
+        "en": "eraser",
+        "pl": "gumka do ścierania",
+        "example": {
+          "en": "I use an eraser.",
+          "pl": "Używam gumki do ścierania."
+        }
+      }
+    ],
+    "tip": "Wskazujesz coś, co masz pod ręką. Przy jednej rzeczy użyj „this”, przy kilku „these”. „A” i „an” pasują do jednej rzeczy. W „eraser” na początku słychać samogłoskę, więc mówimy „an eraser”.",
+    "say": "Two red pencils. What are these? What color are they?",
+    "example": "They’re pencils. They’re red.",
+    "sayPl": "Widzisz dwa czerwone ołówki. Powiedz, co to jest i jaki mają kolor.",
+    "rolePl": "Podnieś jakiś przedmiot. Zapytaj, co to jest i jaki ma kolor. Odpowiedz za drugą osobę.",
+    "patterns": [
+      {
+        "en": "What’s this? It’s a pencil.",
+        "pl": "Co to jest? To ołówek.",
+        "focus": "this"
+      },
+      {
+        "en": "What are these? They’re pencils.",
+        "pl": "Co to za rzeczy? To ołówki.",
+        "focus": "these"
+      },
+      {
+        "en": "It’s an eraser.",
+        "pl": "To gumka do ścierania.",
+        "focus": "an"
+      }
+    ]
+  }
+}

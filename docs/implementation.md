@@ -1,5 +1,7 @@
 # Pilot implementation
 
+> September pilot reference. For this branch, see [the learner-led design](learner-led.md) and [12 lesson plans](lessons.md).
+
 Released as app `2.0.0-pilot.1` and course `2026.09-pilot.1`, approved on 28 September 2026. This replaces the original inline-script design with a small, build-free set of ES modules and JSON content. No runtime libraries or AI service were added. GitHub Pages serves `main`; the parent deployed the extended existing Worker through the private Opera dashboard.
 
 ## Files and responsibilities

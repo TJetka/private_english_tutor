@@ -1,62 +1,45 @@
-# English Trainer: book-based pilot
+# English Club
 
-A small mobile web app for a Polish-speaking beginner, using soccer, Minecraft and maths as familiar contexts. A parent leads one weekly lesson and reviews adjustments; short daily practice adapts through spaced review.
+[English Club](https://tjetka.github.io/private_english_tutor/) is a learner-led English course for a Polish-speaking beginner. The parent approved release 2.1.0 on 20 December 2026. All 12 lessons and 168 activities are included. Open **Logbook** to check completed lessons or **Share** to preview a result.
 
-**Pilot release:** [Open English Trainer](https://tjetka.github.io/private_english_tutor/). Approved by the parent on 28 September 2026; app version `2.0.0-pilot.1`, course version `2026.09-pilot.1`. The existing Cloudflare Worker now serves the pilot API, and live API/client acceptance checks passed. GitHub Pages publishes `main` from the repository root.
+## Run it locally
 
-On the Android phone, enter a name or nickname, open **Panel rodzica**, and begin with week 1. Save **Link tego ucznia** outside the phone; use that complete link on another device. Confirm English audio and a reload during the first joint session, then download a full backup. At the end of each week, export **Pobierz raport dla agenta AI** and follow the weekly review below.
+Use Node 22 or newer. From this directory run
 
-## Start here
-
-- [Four-week pilot](docs/learning-plan.md): first three lessons from the supplied DK book, then consolidation.
-- [Weekly adaptation](docs/weekly-review.md): how a parent and AI agent maintain the course with small changes.
-- [Longer roadmap](docs/roadmap.md): 26 book milestones, roughly 27 weeks including the extra pilot review.
-- [Implementation](docs/implementation.md): content, scheduling, growing practice history and sync.
-- [Pilot deployment](docs/pilot-deployment.md): exact setup, acceptance checks and transition from v1.
-- [Historical audit](docs/status.md) and [legacy deployment](docs/deployment.md): original findings and service information.
-
-## What is prepared
-
-The app contains 56 vocabulary items and 24 sentence patterns mapped to **My friends**, **At school**, and **Our classroom** (book pp. 10–27). Each pilot week has a parent brief, five daily prompts, a themed mission and oral checks. Material is shown before testing. Previous material returns, grammar keeps its own slots, and same-day repetitions do not increase retention levels repeatedly.
-
-The parent panel controls week, pace and focus, records observations, and exports both a key-free review report and a full recovery backup. Progress is an append-only history in browser IndexedDB. Cloud history is enabled through the existing eng-sync Worker and its PROGRESS KV binding. The original routes remain available and pilot events use separate keys.
-
-## Why this is maintainable
-
-Teaching content is ordinary versioned JSON in `content/`. An agent can read a weekly report, propose a small change, validate it and show it for parent review. The app handles daily repetition. There is no runtime AI dependency, SQL administration, CMS, build pipeline or generated 26-week exercise backlog.
-
-```mermaid
-flowchart LR
-    Book[Book objectives and illustrations] --> Content[Reviewed JSON content in Git]
-    Content --> App[Static app on GitHub Pages]
-    App --> History[Practice events in IndexedDB]
-    History <--> Cloud[Optional pilot Worker and KV]
-    History --> Report[Weekly report and parent observations]
-    Report --> Review[AI editor proposes small adjustments]
-    Review --> Parent[Parent review]
-    Parent --> Content
+```sh
+node scripts/serve.mjs
 ```
 
-## Local use and checks
+Open [the local app](http://127.0.0.1:8180/). The server binds to this computer only. It also runs an in-memory preview of the parent log. Pass a different port if needed, for example `node scripts/serve.mjs 8181`. A different port has its own browser storage. Stop the server with Ctrl+C.
 
-From the repository root:
+1. Choose **9–12 → Whose pet?** and **Start lesson**. Enter a nickname on first use. All lessons are available from the start.
+2. Pick a word and tap its example sentence to hear it. Take a part in the dialogue, hide the Polish and compare *Mia has a cat* with *Does Mia have a cat?*. Each of the three teaching sections has two questions. Eight mixed tasks, up to two recap questions and a spoken prompt bring a lesson to roughly ten minutes. **Quick challenge** skips to three questions.
+3. Try a mistake, **Hint**, then **Save & exit**. Reload and select **Continue**. The round remembers help and earlier answers. Choose **Finish lesson** after the spoken task.
+4. Open **Logbook → Dziennik dla rodzica → Utwórz prywatny link → Otwórz w nowej karcie**. The [parent bookmark](docs/parent-log.md) shows full lessons, dates, time and results. The local link works on this computer until you stop the server. **Share** still lets you send one result manually.
+
+Read the [design decisions and privacy trade-offs](docs/learner-led.md) and [12 lesson plans](docs/lessons.md). No weekly exports, parent notes or unlock approvals are needed to play.
+
+## Data and checks
+
+The app stores history in IndexedDB and resume positions in browser storage. New profiles start locally. Existing pilot profiles and full learner links retain their prior sync settings. The loopback preview cannot use live sync. Use a nickname. Anyone with access to the same browser profile can switch players. Clearing site data removes local progress. A full backup contains the profile key and should stay private.
+
+No build step, runtime package installation or AI service is required. Run the following from the repository root.
 
 ```sh
 node scripts/course.mjs validate
+node --test tests/engine.test.mjs
+node --test tests/*.test.mjs
 python3 -m pytest -q
-python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/` and use a synthetic profile for testing. `config.json` connects to the live Worker by default. For local-only testing, clear the sync address in **Panel rodzica** and save it; this override affects that browser origin only. Review all four weeks through the same panel.
+If pytest is missing, use `uv run --with pytest python -m pytest -q`. The pytest wrappers run the engine, sync and Worker suites with synthetic records. [Browser checks](docs/learner-led.md#review-checks) cover the learner flow.
 
-If pytest is absent, `uv run --with pytest python -m pytest -q` creates a temporary tool environment. JavaScript tests use Node 22+ and its built-in test runner: `node --test tests/*.test.mjs`. They make no external network calls.
+Edit `content/units/` following [the course rules](content/AGENTS.md). `content/pilot.json` lists the units in display order. Each unit contains a lesson, word bank and exercises. The original 80 pilot items have stable IDs for earlier history. The old week 4 remains a review in the history mapping. It does not occupy a lesson tile.
 
-For a weekly report:
+## Publishing
 
-```sh
-node scripts/course.mjs review local/english-review-YYYY-MM-DD.json
-```
+GitHub Pages publishes the repository root on `main`. Test the change on a feature branch, obtain parent review of teaching changes, update the release metadata and merge the reviewed branch into `main`. Push normally. Check that the [public app](https://tjetka.github.io/private_english_tutor/) and its course files match the release.
 
-Keep learner exports under ignored `local/` or outside the checkout. The supplied PDF remains under ignored `book/`; its pages and recordings are not part of the deployed app. Source hash, edition and preparation provenance are recorded with the content.
+The [optional parent bookmark](docs/parent-log.md) uses the existing [Cloudflare deployment](docs/pilot-deployment.md#future-worker-updates) and a private setup code. Leave `familyLogUrl` empty until the Worker is ready. This keeps the local logbook and **Share** available without exposing an inactive pairing form.
 
-Live cloud writes, reads, retries, two-client convergence, backup merge and legacy compatibility passed using synthetic profiles. Actual Android audio, browser backup import and recovery across real devices still need the first-session check. There is no guaranteed offline cold start. See [deployment and acceptance](docs/pilot-deployment.md) for the evidence and remaining checks.
+The [pilot plan](docs/learning-plan.md), [weekly workflow](docs/weekly-review.md), [implementation notes](docs/implementation.md) and [longer roadmap](docs/roadmap.md) describe the September pilot. They remain historical references for its data, publication and recovery. The guide above describes this branch.

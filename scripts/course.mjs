@@ -38,7 +38,7 @@ try {
       throw new Error("Expected 26 unique book milestones");
     const items = course.units.flatMap((u) => u.items);
     console.log(
-      `Valid: ${course.weeks.length} prepared weeks, ${course.units.length} units, ${items.length} items, 26 outline milestones. Release: ${course.status}.`,
+      `Valid: ${course.units.length} lessons, ${items.filter((i) => i.kind).length} activities, ${items.length} items including pilot history, 26 outline milestones. Release: ${course.status}.`,
     );
   } else if (command === "review") {
     const filename = process.argv[3];

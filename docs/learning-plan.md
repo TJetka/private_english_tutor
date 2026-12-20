@@ -1,5 +1,7 @@
 # Four-week pilot
 
+> September pilot reference. For this branch, see [the learner-led design](learner-led.md) and [12 lesson plans](lessons.md).
+
 Approved by the parent on 28 September 2026 and released with app `2.0.0-pilot.1`, course `2026.09-pilot.1`. Start with the first joint session; calendar dates are adjustable. Rhythm confirmed by the parent: one joint lesson of about 30 minutes and five short practices each week. Device: Android smartphone. Themes: soccer, Minecraft and maths.
 
 Source: the supplied **English for Everyone Junior: Beginner’s Course, First American Edition (2020)**, ISBN 978-1-4654-9230-2. Book units 1–3 and printed/PDF pages 10–27 were inspected, including the illustrated material that is missing from plain text extraction. The app contains original practice and Polish explanations aligned to those objectives; book pages, artwork, songs and recordings are not shipped with it.

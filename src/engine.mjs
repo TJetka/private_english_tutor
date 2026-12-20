@@ -1,5 +1,5 @@
 // Pure course and progress logic. Shared by the browser, validator and Worker tests.
-export const APP_VERSION = "2.0.0-pilot.1";
+export const APP_VERSION = "2.1.0";
 export const COURSE_ID = "dk-junior-pilot";
 export const INTERVALS = [1, 1, 3, 7, 14];
 export const dayNumber = (day) =>
@@ -52,6 +52,24 @@ export function validateEvent(e) {
       e.durationMs > 86400000)
   )
     throw new Error("Invalid session");
+  if (
+    (e.unitId !== undefined &&
+      (typeof e.unitId !== "string" || !/^u[0-9]{2}$/.test(e.unitId))) ||
+    (e.challenge !== undefined && typeof e.challenge !== "boolean") ||
+    (e.retry !== undefined &&
+      (typeof e.retry !== "boolean" || (e.retry && !e.assisted)))
+  )
+    throw new Error("Invalid lesson metadata");
+  if (
+    e.planned !== undefined &&
+    (!Number.isInteger(e.planned) || e.planned < 1 || e.planned > 100)
+  )
+    throw new Error("Invalid question count");
+  if (
+    e.activeMs !== undefined &&
+    (!Number.isInteger(e.activeMs) || e.activeMs < 0 || e.activeMs > 86400000)
+  )
+    throw new Error("Invalid practice time");
   if (e.type === "session" && typeof e.completed !== "boolean")
     throw new Error("Invalid completion");
   if (
@@ -135,6 +153,8 @@ export function progress(events, today = localDay()) {
       r.seen = true;
       if (e.type === "intro") r.due ||= dayNumber(e.day) + 1;
       if (e.type === "attempt") {
+        r.due ||= dayNumber(e.day) + 1;
+        r.needsHelp = !e.correct || e.assisted;
         if (e.assisted) r.assisted++;
         if (e.correct) {
           r.ok++;
@@ -155,7 +175,7 @@ export function progress(events, today = localDay()) {
           r.lastCredit = e.day;
           r.due = dayNumber(e.day) + 1;
         }
-        result.xp += e.correct ? 10 : 2;
+        if (!e.retry) result.xp += e.correct ? 10 : 2;
         const session = (result.sessions[e.sessionId] ||= {
           id: e.sessionId,
           day: e.day,
@@ -203,48 +223,114 @@ export function validateCourse(course) {
     !Array.isArray(course.weeks) ||
     !course.weeks.length ||
     course.weeks.length > 52 ||
-    !Array.isArray(course.units)
+    !Array.isArray(course.units) ||
+    !course.units.length
   )
     throw new Error("Invalid course manifest");
-  const ids = new Set();
+  const ids = new Set(),
+    units = new Set();
+  const text = (value) => typeof value === "string" && value.trim().length > 0;
   for (const unit of course.units) {
-    if (!unit.id || !Array.isArray(unit.items) || !unit.items.length)
-      throw new Error("Empty unit");
+    const { lesson } = unit;
+    if (
+      !/^u[0-9]{2}$/.test(unit.id) ||
+      units.has(unit.id) ||
+      !Array.isArray(unit.items) ||
+      !lesson ||
+      ![
+        lesson.title,
+        lesson.goal,
+        lesson.goalPl,
+        lesson.tip,
+        lesson.rolePl,
+        lesson.say,
+        lesson.sayPl,
+        lesson.example,
+      ].every(text) ||
+      ![lesson.words, lesson.model, lesson.patterns].every(
+        (list) =>
+          Array.isArray(list) &&
+          list.length &&
+          list.every((pair) => text(pair.en) && text(pair.pl)),
+      )
+    )
+      throw new Error(`Invalid lesson: ${unit.id}`);
+    if (
+      lesson.patterns.length < 2 ||
+      !lesson.patterns.every(
+        (line) => text(line.focus) && line.en.includes(line.focus),
+      ) ||
+      !lesson.words.every(
+        (word) => text(word.example?.en) && text(word.example?.pl),
+      ) ||
+      activities(unit)
+        .filter((i) => i.stage)
+        .map((i) => i.stage)
+        .join(",") !== "words,words,phrases,phrases,grammar,grammar"
+    )
+      throw new Error(`Invalid teaching sequence: ${unit.id}`);
+    units.add(unit.id);
     for (const item of unit.items) {
       if (
         ids.has(item.id) ||
         !/^[a-z0-9-]+$/.test(item.id) ||
-        !item.en ||
-        !item.pl ||
+        !text(item.en) ||
+        !text(item.pl) ||
         !course.skillNames?.[item.skill] ||
         !Number.isInteger(item.revision) ||
+        item.revision < 1 ||
         !["word", "sentence"].includes(item.type)
       )
         throw new Error(`Invalid item: ${item.id}`);
+      if (item.type === "sentence") {
+        const g = item.gap;
+        if (
+          !g ||
+          !text(g.a) ||
+          !Array.isArray(g.options) ||
+          g.options.length < 2 ||
+          !g.options.every(text) ||
+          !g.options.includes(g.a) ||
+          new Set(g.options.map(normalize)).size !== g.options.length ||
+          g.q.split("___").length !== 2 ||
+          normalize(g.q.replace("___", g.a)) !== normalize(item.en)
+        )
+          throw new Error(`Invalid gap: ${item.id}`);
+      }
       if (
-        item.type === "sentence" &&
-        (!item.gap ||
-          item.gap.options.filter((v) => v === item.gap.a).length !== 1 ||
-          new Set(item.gap.options).size !== item.gap.options.length ||
-          !item.gap.q.includes("___"))
+        item.kind &&
+        (!["listen", "gap", "order", "spell"].includes(item.kind) ||
+          item.type !== "sentence" ||
+          ![item.scene, item.scenePl, item.why].every(text))
       )
-        throw new Error(`Invalid gap: ${item.id}`);
+        throw new Error(`Invalid activity: ${item.id}`);
       ids.add(item.id);
     }
+    if (activities(unit).length < 4)
+      throw new Error(`Missing activities: ${unit.id}`);
   }
   for (const [index, week] of course.weeks.entries()) {
     if (
       week.id !== index + 1 ||
-      !week.units.every((id) => course.units.some((u) => u.id === id)) ||
-      week.daily.length !== 5 ||
-      !week.parentBrief ||
-      !week.speaking.length
+      !week.units.length ||
+      !week.units.every((id) => units.has(id))
     )
-      throw new Error("Invalid weekly plan");
+      throw new Error("Invalid week mapping");
   }
+  if (
+    course.weeks.filter((w) => !w.reviewOnly).length !== units.size ||
+    course.units.some(
+      (u) =>
+        !course.weeks.some(
+          (w) => !w.reviewOnly && w.units.length === 1 && w.units[0] === u.id,
+        ),
+    )
+  )
+    throw new Error("Missing lesson mapping");
   return course;
 }
 
+// The original four pilot weeks remain identifiable in backups and reports.
 export function eligibleItems(course, week) {
   const unitIds = new Set(
     course.weeks.filter((w) => w.id <= week).flatMap((w) => w.units),
@@ -261,149 +347,168 @@ export function shuffled(list, random = Math.random) {
   return out;
 }
 
+// Older pilot items are still available to the history and report readers.
+export const activities = (unit) => unit.items.filter((i) => i.kind);
+export const weekFor = (course, unitId) =>
+  course.weeks.find((w) => !w.reviewOnly && w.units.includes(unitId)).id;
+
+// The selected lesson always comes first. Only two positions can go to
+// earlier tasks, even when the learner returns after a long break.
 export function buildSession(
   course,
   events,
-  today = localDay(),
-  random = Math.random,
-  speech = true,
+  unitId,
+  { today = localDay(), challenge = false, random = Math.random } = {},
 ) {
-  const p = progress(events, today),
-    plan = p.plan;
-  const week = course.weeks.find((w) => w.id === plan.week) || course.weeks[0];
-  const pool = eligibleItems(course, week.id);
-  const words = pool.filter((i) => i.type === "word"),
-    sentences = pool.filter((i) => i.type === "sentence");
-  const seen = (i) => Boolean(p.items[i.id]?.seen);
-  const due = (i) => seen(i) && p.items[i.id].due <= dayNumber(today);
-  const rank = (a, b) =>
-    Number(plan.focus.includes(b.skill)) -
-      Number(plan.focus.includes(a.skill)) ||
-    (p.items[a.id]?.due || 0) - (p.items[b.id]?.due || 0) ||
-    a.id.localeCompare(b.id);
-  const task = (item, kind) => {
-    if (item.type === "sentence")
-      return {
-        item,
-        kind: "gap",
-        prompt: item.gap.q,
-        correct: item.gap.a,
-        options: shuffled(item.gap.options, random),
-      };
-    const correct = kind === "en2pl" ? item.pl : item.en;
-    const distractors = [
-      ...new Set(
-        words
-          .filter((i) => i.id !== item.id)
-          .map((i) => (kind === "en2pl" ? i.pl : i.en)),
-      ),
-    ].filter((v) => v !== correct);
-    return {
-      item,
-      kind,
-      prompt: kind === "en2pl" ? item.en : kind === "listen" ? "🔊" : item.pl,
-      correct,
-      options: shuffled(
-        [correct, ...shuffled(distractors, random).slice(0, 3)],
-        random,
-      ),
-    };
-  };
-  // Reserve four grammar slots before budgeting new vocabulary and overdue words.
-  const grammar = [],
-    selected = new Set();
-  const current = course.units
-    .filter((u) => week.units.includes(u.id))
-    .flatMap((u) => u.items)
-    .filter((i) => i.type === "sentence" && (!week.reviewOnly || seen(i)));
-  const currentIds = new Set(current.map((i) => i.id));
-  const olderDue = sentences
-    .filter((i) => due(i) && !currentIds.has(i.id))
-    .sort(rank)
-    .slice(0, 2);
-  const candidates = [
-    ...olderDue,
-    ...current.filter((i) => !seen(i)),
-    ...current.filter(due).sort(rank),
-    ...sentences.filter(due).sort(rank),
-    ...shuffled(current.filter(seen), random),
-  ];
-  for (const item of candidates) {
-    if (selected.has(item.id)) continue;
-    const cost = seen(item) ? 1 : 2;
-    if (grammar.length + cost > 4) continue;
-    selected.add(item.id);
-    if (!seen(item)) grammar.push({ kind: "learn", item });
-    const ex = task(item, "gap");
-    if (seen(item) && grammar.length % 2) {
-      ex.kind = "order";
-      ex.prompt = item.pl;
-      ex.correct = item.en;
-      ex.tokens = shuffled(item.en.replace(/[.!?]$/, "").split(" "), random);
-    }
-    grammar.push(ex);
-    if (grammar.length === 4) break;
-  }
-  const introducedToday = new Set(
-    Object.values(events)
-      .filter(
-        (e) =>
-          e.type === "intro" &&
-          e.day === today &&
-          words.some((w) => w.id === e.itemId),
-      )
-      .map((e) => e.itemId),
-  ).size;
-  const overdue = words.filter(due).sort(rank);
-  const limit =
-    week.reviewOnly || overdue.length > 12
-      ? 0
-      : Math.max(0, plan.newPerDay - introducedToday);
-  const newWords = words
-    .filter((i) => !seen(i))
-    .slice(
-      0,
-      Math.min(limit, Math.floor((plan.maxExercises - grammar.length) / 3)),
-    );
-  const intro = newWords.flatMap((item) => [
-    { kind: "learn", item },
-    task(item, "en2pl"),
-  ]);
-  const recall = newWords.map((item) => task(item, "pl2en"));
-  const slots =
-    plan.maxExercises - grammar.length - intro.length - recall.length;
-  let typed = 0;
-  const reviews = overdue
-    .slice(0, slots)
-    .map((item) =>
-      task(
-        item,
-        p.items[item.id].box >= 2 && typed++ < 4
-          ? "spell"
-          : speech
-            ? "listen"
-            : "pl2en",
-      ),
-    );
-  const used = new Set(
-    [...newWords, ...overdue.slice(0, slots)].map((i) => i.id),
+  const index = course.units.findIndex((u) => u.id === unitId);
+  if (index < 0) throw new Error("Unknown lesson");
+  const current = activities(course.units[index]);
+  if (challenge) return current.slice(-3);
+  if (!index) return current;
+  const { items } = progress(events, today);
+  const review = [];
+  const previous = course.units.slice(0, index).flatMap(activities);
+  const due = previous.filter((i) => items[i.id]?.due <= dayNumber(today));
+  const ranked = shuffled(due, random).sort(
+    (a, b) =>
+      Number(items[b.id].needsHelp) - Number(items[a.id].needsHelp) ||
+      items[a.id].box - items[b.id].box ||
+      items[a.id].due - items[b.id].due,
   );
-  const target = Math.min(12, plan.maxExercises);
-  for (const item of shuffled(
-    words.filter((i) => seen(i) && !used.has(i.id)),
-    random,
-  )) {
-    if (
-      intro.length + recall.length + reviews.length + grammar.length >=
-      target
-    )
-      break;
-    reviews.push(task(item, "pl2en"));
+  // One short prerequisite even for a direct jump. A second slot is only
+  // used when the learner has an earlier attempt due for review.
+  const prior = activities(course.units[index - 1]);
+  const recent =
+    ranked.find((item) => prior.includes(item)) ??
+    shuffled(
+      prior.filter((i) => !items[i.id] && i.kind === "gap"),
+      random,
+    )[0];
+  if (recent) review.push(recent);
+  const older = ranked.find((item) => item !== recent);
+  if (older) review.push(older);
+  // Finish all three teaching sections before the short recap.
+  const mixed = current.findIndex((i) => !i.stage);
+  return [...current.slice(0, mixed), ...review, ...current.slice(mixed)];
+}
+
+// A first mistake opens one assisted retry. Recompute from saved attempts
+// so refreshing a feedback screen cannot remove the mistake or add a point.
+export function resumePosition(list, events, sessionId) {
+  const attempts = Object.values(events).filter(
+    (e) => e.type === "attempt" && e.sessionId === sessionId,
+  );
+  for (const [index, item] of list.entries()) {
+    const answers = attempts.filter((e) => e.itemId === item.id);
+    if (!answers.some((e) => e.correct || e.retry))
+      return { index, retry: answers.length > 0 };
   }
-  // Review week practises introduced material; unseen backlog stays visible to the parent.
-  if (week.reviewOnly && !intro.length && !reviews.length && !words.some(seen))
-    return [];
-  return [...intro, ...reviews, ...grammar, ...recall];
+  return { index: list.length, retry: false };
+}
+
+// Only one result per item in a round. A correction cannot make a first
+// answer independent. Old rounds can legitimately repeat the same item,
+// so keep their original attempt counts instead.
+export function logbook(events) {
+  const rows = new Map();
+  for (const e of Object.values(events)) {
+    const started = e.type === "plan" && e.unitId && e.sessionId && e.planned;
+    if (!started && !["attempt", "session"].includes(e.type)) continue;
+    const row = rows.get(e.sessionId) ?? {
+      id: e.sessionId,
+      at: e.at,
+      day: e.day,
+      unitId: e.unitId,
+      week: e.week,
+      challenge: !!e.challenge,
+      completed: false,
+      answers: new Map(),
+    };
+    if (e.at > row.at) {
+      row.at = e.at;
+      row.day = e.day;
+    }
+    if (e.planned) row.planned = e.planned;
+    if (e.type === "session") {
+      row.completed ||= e.completed;
+      if (e.activeMs !== undefined)
+        row.activeMs = Math.max(row.activeMs ?? 0, e.activeMs);
+    } else if (e.type === "attempt") {
+      const key = e.unitId ? e.itemId : e.id;
+      const answer = row.answers.get(key) ?? { correct: false, helped: false };
+      answer.correct ||= e.correct;
+      answer.helped ||= e.assisted || !e.correct;
+      row.answers.set(key, answer);
+    }
+    rows.set(row.id, row);
+  }
+  return [...rows.values()]
+    .map(({ answers, ...row }) => {
+      const values = [...answers.values()];
+      return {
+        ...row,
+        total: values.length,
+        independent: values.filter((a) => a.correct && !a.helped).length,
+        helped: values.filter((a) => a.correct && a.helped).length,
+        missed: values.filter((a) => !a.correct).length,
+      };
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+// Keep the most recent full finish visible if a later replay is interrupted.
+// A short challenge has its own status and never awards a lesson completion.
+export function lessonOverview(course, rows) {
+  return course.units.map(({ id }) => {
+    const rounds = rows.filter((row) => row.unitId === id);
+    const full = rounds.find((row) => row.completed && !row.challenge);
+    const entry = full ?? rounds.find((row) => !row.challenge) ?? rounds[0];
+    const state = full
+      ? "completed"
+      : !entry
+        ? "new"
+        : entry.challenge && entry.completed
+          ? "challenge"
+          : "partial";
+    return { unitId: id, state, entry };
+  });
+}
+
+// Count time between interactions, ignoring hidden tabs and long pauses.
+// activeMs is a local estimate, not evidence that a learner spoke aloud.
+export function addPracticeTime(activeMs, previous, now) {
+  if (previous === null) return activeMs;
+  return Math.min(
+    86400000,
+    activeMs + Math.max(0, Math.min(90000, Math.round(now - previous))),
+  );
+}
+
+export function practiceTime(ms) {
+  if (ms === undefined) return "";
+  const secs = Math.round(ms / 1000);
+  return secs < 60
+    ? `${secs} s`
+    : `${Math.floor(secs / 60)} min ${secs % 60} s`;
+}
+
+export function resultMessage(name, title, row) {
+  const alias =
+    name
+      .replace(/[^\p{L}\p{M}0-9 -]/gu, "")
+      .trim()
+      .slice(0, 30) || "Player";
+  return [
+    alias,
+    row.day,
+    title,
+    row.challenge ? "Wyzwanie" : "Lekcja",
+    row.completed ? "Ukończono" : "W toku",
+    ...(row.activeMs === undefined ? [] : [practiceTime(row.activeMs)]),
+    `Za pierwszym razem bez pomocy ${row.independent}/${row.total}`,
+    `Z pomocą lub po poprawce ${row.helped}`,
+    `Do ćwiczenia ${row.missed}`,
+  ].join(" · ");
 }
 
 export function weeklyReport(course, events, today = localDay()) {

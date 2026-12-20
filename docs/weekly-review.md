@@ -1,5 +1,7 @@
 # Maintaining and adapting the course
 
+> September pilot reference. For this branch, see [the learner-led design](learner-led.md) and [12 lesson plans](lessons.md).
+
 Decision date: 27 September 2026. The parent has chosen to review material before publication. Interests: soccer, Minecraft and maths. Main device: Android smartphone; exact browser and English starting level remain to be checked in the first session.
 
 ## Recommended design
