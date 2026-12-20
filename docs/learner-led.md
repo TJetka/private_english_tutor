@@ -25,12 +25,15 @@ Short, illustrated instructions fit the [Council of Europe's A1 descriptors](htt
 
 ## Pacing
 
-Every tile shows a sample of the language. There is no placement test, prerequisite lock or automatic advancement. The learner can play the dialogue, check a small glossary and start.
+The previous eight-question lesson reportedly took four to five minutes. The draft aims for about ten minutes. The estimate allows two minutes to hear words and use them in examples, two for the dialogue and grammar examples, five for questions and corrections, and one for the final spoken task. There is no countdown or minimum wait. The learner can skip familiar word cards.
 
-- **Start** gives eight questions from the selected lesson. The first two always belong to it. Up to two earlier questions can follow. An unseen prerequisite from the preceding lesson may be sampled even when jumping ahead. The other slot requires earlier work due for review. Mistakes and assisted answers get priority. A freshly answered item does not return as filler.
-- **Challenge** goes straight to the last three tasks, usually reading for meaning, building a sentence and writing a word. It skips the separate recap. This is a shortcut through the same lesson. Replaying a lesson repeats its eight core questions.
-- **Continue** restores the same sequence on this browser. The stored attempts determine whether to retry a mistake or advance past an answered question. **End this round** leaves earlier attempts in the log.
-- The final spoken task changes the situation. The learner chooses **Next lesson** or returns to the list. There is no claim of CEFR certification or mastery.
+- **Start lesson** opens the selected topic. Each of **Words**, **Useful phrases** and **Grammar** introduces a pattern, then asks two questions about it. In lesson 9 the learner hears *Mia has a cat*, sees where *has* changes in *Does Mia have a cat?*, then asks about Jo’s dog.
+- **Quick review** adds at most two earlier questions after the six guided tasks. One can sample a prerequisite from the preceding lesson when jumping ahead. The other requires earlier work due for review. Mistakes and assisted answers get priority. Eight mixed tasks follow, for 14–16 scored items in all.
+- **Quick challenge** goes straight to the last three tasks. The log shows it separately. The learner chooses when to try the full lesson or move on.
+- **Continue** restores the round in this browser, down to the word card, hint or retry. **End this round** leaves earlier attempts in the log.
+- **Say it out loud** changes the situation. **Finish lesson** records completion. Speech is ungraded and never recorded. The result estimates practice time using visible activity, counting at most 90 seconds between interactions. A lesson completed before this change has no estimate.
+
+Try two full lessons at the learner’s chosen stage and check the recorded times. If he consistently finishes early, watch which examples he skips and whether he can answer the final prompt without opening **Example**. That is more useful for choosing the next task than a speed target alone.
 
 ## A private logbook and an optional message
 
@@ -40,21 +43,20 @@ The local version groups the existing events into one row per round under a nick
 
 The learner can tap **Share**, check the text, then copy it or choose a recipient in the system share sheet. A synthetic example follows.
 
-> Fox · 2026-12-20 · Lesson 9 · Whose pet? · Lekcja · Ukończono · Za pierwszym razem bez pomocy 6/9 · Z pomocą lub po poprawce 2 · Do ćwiczenia 1
+> Fox · 2026-12-20 · Lesson 9 · Whose pet? · Lekcja · Ukończono · 9 min 34 s · Za pierwszym razem bez pomocy 12/15 · Z pomocą lub po poprawce 2 · Do ćwiczenia 1
 
-There is no public results endpoint, inbox or automatic message. Spam prevention in this version comes from having no public place to submit a result. The preview excludes the private link, learner key, typed responses and notes. Sending is a separate user action. The [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API) requires browser support and a secure context. Copying text remains available. The recipient sees the nickname, so choose an alias. Shared browser profiles are for trusted family use and have no PIN.
+The message excludes the private link, learner key, typed responses and notes. Sending is a separate user action. The [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API) requires browser support and a secure context. Copying text remains available.
 
-### If automatic remote viewing becomes important
+### Check the log from another device
 
-A one-time private bookmark for a trusted parent could show the same log from the existing synced events. The pilot profile link can **read and write**. Keep it private. Giving someone that link with the buttons hidden would still grant write access. The current Worker accepts writes under new valid-looking profile keys and has no rate limiting. This local review leaves that deployed service untouched.
-
-For a separate read-only viewer, keep the same Worker. Issue an independent revocable random parent credential with permission to fetch summaries only. Restrict writes to enrolled profiles, validate and cap event batches, deduplicate retries, and rate-limit writes per profile and abusive sources before storage. [Cloudflare's rate limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) slows bursts but cannot guarantee a strict quota. Keep credentials out of the public app bundle and messages. That extra work can wait until someone actually needs a second device.
+The optional [parent bookmark](parent-log.md) shows only the latest full result per lesson, newest first. It has separate read and write credentials. The review server simulates both devices locally. Live use requires enabling the updated Worker and pairing once. Keep the bookmark private. The older pilot profile link grants full write access and should stay on the learner’s device.
 
 ## Review checks
 
 - Confirm **lesson 9** on a fresh profile starts with pets, including when accessed directly. Open **Challenge** on another lesson and check it has three questions.
 - Miss a question, reload and continue. Correct it on the retry. Check the log shows one assisted item. Use **Po polsku** on another question without opening **Hint** and confirm an otherwise correct answer stays independent.
 - Switch nicknames, then switch back. Inspect **Share** for only the selected round. No message needs to be sent.
+- In two isolated browser profiles, create a bookmark, finish offline, reconnect and check the update. Verify that a challenge does not change the count and that revocation preserves all local history.
 - On the actual Android phone, check the English voice and volume. The browser walkthrough used an emulated 320 px phone without speech and an 820 px tablet with a test speech adapter. It exercised mistakes, resuming, sharing previews, two profiles and a challenge on both. All 12 full lessons were completed in the tablet walkthrough. These checks do not test physical audio or measure a child's learning.
 
 One useful check after a day away is to point to a different toy and ask the learner to ask whether Mia has it. Saying *Does Mia have a car?* without choices would be useful evidence for that one pattern. If *Does Mia has…?* comes back, replay just the two model lines in lesson 9 together.
