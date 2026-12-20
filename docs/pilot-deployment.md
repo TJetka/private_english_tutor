@@ -4,13 +4,23 @@
 
 The parent approved the reviewed lessons at `14b68c9`. Release commit `76254b7` on `main` published course `2026.12-lessons.2` at [English Club](https://tjetka.github.io/private_english_tutor/). All 22 public runtime assets matched their release SHA-256 hashes and expected MIME types. Automated browser checks completed all 12 lessons at tablet width. At both 320 and 820 px they exercised a mistake, a hint, a reload, a short challenge, switching players and sharing previews using isolated synthetic profiles. Physical device audio and actual learning time remain unverified.
 
-New profiles start locally. A previously synced pilot learner or a full pilot link retains the previous sync choice, including an explicit opt-out. The deployed pilot Worker and its KV binding were unchanged. Its health endpoint reported storage configured. Automatic parent bookmarks remain disabled in the initial Pages release while the [separate Worker update](parent-log.md#release-checklist-for-the-maintainer) awaits private account authentication. All 15 Worker tests passed against the locally bundled candidate. No learner data or private codes belong in the repository.
+New profiles start locally. A previously synced pilot learner or a full pilot link retains the previous sync choice, including an explicit opt-out. [Parent bookmarks](parent-log.md) are enabled as of Pages commit `6bb4a14`. All 22 public runtime files were rechecked after activation.
+
+### Parent log deployment
+
+The private Wrangler profile authenticated through Opera. Before deploying, the active Worker source at `15221ddf-b433-4f0a-9882-52bd59c10f98` matched the September bundle byte for byte. Its source and configuration were exported under ignored `local/release-dec/before-15221ddf/`. Keep that version as the pre-update rollback point.
+
+The updated `eng-sync` Worker uses the same `PROGRESS` namespace, workers.dev address and compatibility date. All 15 Worker tests passed against the bundled script with SHA-256 `c037145750a6820201f0c8a78812092d4a14aef2b5cd4d8396bd746efbf547eb`. The code deployment created version `0d2892b2-d46f-41fc-b61d-71b592ec7d5d`. Setting the enrollment secret activated version `9d87d2b6-6bd6-440b-b924-bc325bbed672` for all traffic. Keep private codes, bookmarks and learner data outside Git.
+
+Live checks with new synthetic profiles rejected anonymous reads, an incorrect setup code and changes from a reader. Two independent browser sessions paired on the public site. A three-question challenge and an interrupted full lesson left the parent count at zero. Completing the lesson offline and reconnecting yielded one completion with 14 of 15 first-try answers and one assisted answer. After revocation the parent could no longer read it, and the learner retained the result.
+
+Synthetic checks also verified legacy progress, the text report and a rotating backup after the second revision. Two simulated pilot clients converged and a backup validated. The earlier legacy result was unchanged and a separate profile was empty. These checks used new test identifiers only.
 
 ## 28 September 2026 · Historical pilot release
 
 The parent approved the pilot and publication on **28 September 2026**, then manually deployed the prepared Worker through the private Opera dashboard. The deployed v2 API and live client acceptance checks passed. The frontend release is app `2.0.0-pilot.1`, course `2026.09-pilot.1`, published from `main` at [English Trainer](https://tjetka.github.io/private_english_tutor/). No further content approval is needed for this reviewed release.
 
-GitHub Pages settings were verified as **Deploy from a branch → main → /(root)**. SSH repository access works. Use the private Cloudflare account through Opera; the normal Chrome profile is the user's work account. The separate Wrangler sign-in attempt timed out waiting for its authorization callback; command-line authentication is **not verified**. Manual dashboard deployment succeeded without it. No publishing settings or workflows were changed.
+GitHub Pages settings were verified as **Deploy from a branch → main → /(root)**. SSH repository access works. Use the private Cloudflare account through Opera; the normal Chrome profile is the user's work account. The separate Wrangler sign-in attempt timed out waiting for its authorization callback; command-line authentication was unverified during the September release. Manual dashboard deployment succeeded without it. No publishing settings or workflows were changed.
 
 Verified in the private Cloudflare dashboard:
 
@@ -84,7 +94,7 @@ Check packaging, then deploy the additive update:
 
 ```sh
 npx wrangler@4.142.0 deploy --dry-run --config wrangler.toml --profile private-english-tutor
-npx wrangler@4.142.0 deploy --config wrangler.toml --profile private-english-tutor
+npx wrangler@4.142.0 deploy --config wrangler.toml --profile private-english-tutor --keep-vars
 ```
 
 Wrangler bundles the original Worker module and shared validator. Confirm the Worker URL remains `https://eng-sync.t-jetka.workers.dev`. Check `GET /health` returns `schemaVersion: 2` and `storageConfigured: true`. This checks configuration, not data persistence.
@@ -94,7 +104,7 @@ Wrangler bundles the original Worker module and shared validator. Confirm the Wo
 An already authenticated private Opera session can publish through **eng-sync → Edit code** without granting Wrangler access. First export the current `worker.js`, compare it with the previous release bundle, and record the prior version. Build a single bundled module locally:
 
 ```sh
-npx wrangler@4.142.0 deploy --dry-run --minify --outdir ../local/worker-bundle --config wrangler.toml
+npx wrangler@4.142.0 deploy --dry-run --minify --outdir ../local/worker-bundle --config wrangler.toml --profile private-english-tutor
 ```
 
 The dry run does not publish or need an authenticated profile. Replace the editor's `worker.js` with the generated `local/worker-bundle/index.js`, review the draft, then deploy it to the existing Worker. Do not paste only `worker/index.mjs`: its imports need bundling. Keep the existing binding and namespace. The same health, persistence and legacy-route acceptance checks below apply.
