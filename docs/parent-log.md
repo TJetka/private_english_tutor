@@ -21,10 +21,10 @@ This is a practice record for a trusted family. It cannot verify who answered or
 
 ## Release checklist for the maintainer
 
-The draft has no live endpoint configured. Parent review of the course is still required. Use the existing [deployment procedure](pilot-deployment.md#future-worker-updates) and private account for the following release steps.
+The parent approved the 12 lessons on 20 December 2026. A separate Worker release is required for automatic cross-device viewing. Use the existing [deployment procedure](pilot-deployment.md#future-worker-updates) and private account for the following release steps.
 
 1. Keep the existing `eng-sync` Worker, its `PROGRESS` binding and legacy routes. Bundle the updated `worker/index.mjs` and its imports. Set `PARENT_SETUP_CODE` as a [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/) using a password-manager-generated value of 24–128 printable ASCII characters without spaces. Keep it out of the app, Git, URLs, logs and reports. Missing or invalid configuration prevents enrollment. The code can be rotated after pairing without affecting existing links.
-2. After approval, set `releaseStatus` to `approved` and `familyLogUrl` to `https://eng-sync.t-jetka.workers.dev` in the release configuration. Update the course review metadata. The parent feature uses the existing Pages origin and its own endpoint. It works with `syncUrl` empty. The older pilot event sync is separate and can use a previously saved address. Check that setting before a live migration.
+2. After verifying the new route, set `releaseStatus` to `approved` and `familyLogUrl` to `https://eng-sync.t-jetka.workers.dev` in the release configuration. The parent feature uses the existing Pages origin and its own endpoint. It works with `syncUrl` empty. The older pilot event sync is separate and can use a previously saved address. Check that setting before a live migration.
 3. Verify with a synthetic player in two browsers before adding real results. Check a wrong setup code, one complete lesson, a short challenge, an interrupted lesson, a failed upload followed by reconnect, and revocation. Check the original pilot and legacy routes as described in the deployment guide. Never use a learner link for this test.
 
 ## Data boundary

@@ -2,14 +2,16 @@
   "schemaVersion": 1,
   "courseId": "dk-junior-pilot",
   "version": "2026.12-lessons.2",
-  "status": "parent-review-required",
+  "status": "parent-approved",
   "provenance": {
     "preparedOn": "2026-12-20",
     "preparedFromGit": "6ed2754",
     "source": "English for Everyone Junior: Beginner’s Course, First American Edition (2020)",
     "sourceSha256": "4dcff56a64cb95ee2e0d0814d2a88b68fdc77377b2fd763ff79e668c1fb8b470",
     "method": "Original guided vocabulary, dialogues, grammar contrasts and practice based on selected objectives in the supplied edition. Extended after a reported 4–5 minute trial. No artwork or recordings from the book.",
-    "reviewStatus": "parent-review-required"
+    "reviewStatus": "parent-approved",
+    "approvedOn": "2026-12-20",
+    "reviewedGit": "14b68c9"
   },
   "interests": [
     "soccer",

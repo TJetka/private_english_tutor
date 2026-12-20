@@ -20,6 +20,7 @@ import {
   weeklyReport,
 } from "./engine.mjs";
 import {
+  initialSyncUrl,
   openDatabase,
   syncProfile,
   validateBackup,
@@ -68,9 +69,11 @@ const remember = () =>
     "club-players",
     JSON.stringify([...new Set([...playerKeys(), key])]),
   );
-const inReview = () => config.releaseStatus === "parent-review-required";
+const inReview = () =>
+  config.familyPreview || config.releaseStatus !== "approved";
+const syncSetting = () => "club-sync:" + key;
 const syncUrl = () =>
-  inReview() ? "" : (localStorage.getItem("pilot-sync-url") ?? config.syncUrl);
+  inReview() ? "" : (localStorage.getItem(syncSetting()) ?? config.syncUrl);
 const status = () =>
   linked()
     ? endpoint.preview
@@ -127,7 +130,8 @@ async function synchronise() {
     syncError = "";
     sendCompletions();
     if (screen === "home") home();
-    if (screen === "log") showLog();
+    if (screen === "log" && !el("family-panel")?.querySelector("details[open]"))
+      showLog();
   } catch {
     syncError = "offline";
   } finally {
@@ -1153,7 +1157,7 @@ function settings() {
     } catch {
       return message("Sprawdź adres. Musi zaczynać się od https://.");
     }
-    localStorage.setItem("pilot-sync-url", url);
+    localStorage.setItem(syncSetting(), url);
     settings();
     await synchronise();
   });
@@ -1187,6 +1191,16 @@ async function boot() {
   key = supplied || localStorage.getItem("pilot-profile-key") || newKey();
   localStorage.setItem("pilot-profile-key", key);
   await refresh();
+  if (!inReview() && localStorage.getItem(syncSetting()) === null) {
+    const initial = initialSyncUrl(
+      config,
+      events,
+      Boolean(supplied),
+      localStorage.getItem("pilot-sync-url"),
+    );
+    if (initial || supplied || Object.keys(events).length)
+      localStorage.setItem(syncSetting(), initial);
+  }
   if (name()) remember();
   home();
   sendCompletions();

@@ -119,6 +119,23 @@ export function validateBackup(value) {
   return events;
 }
 
+// Keep a pilot learner's existing sync choice (including explicit opt-out)
+// without applying it to every new nickname on a shared browser.
+export function initialSyncUrl(
+  config,
+  events,
+  fromLearnerLink,
+  previousSetting,
+) {
+  if (config.familyPreview || config.releaseStatus !== "approved") return "";
+  const pilot = Object.values(events).some(
+    (e) => e.courseVersion === "2026.09-pilot.1",
+  );
+  if (pilot || fromLearnerLink)
+    return previousSetting ?? config.pilotSyncUrl ?? "";
+  return config.syncUrl ?? "";
+}
+
 export function validateSyncUrl(value) {
   if (!value.trim()) return "";
   const url = new URL(value);

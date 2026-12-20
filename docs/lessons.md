@@ -1,6 +1,6 @@
 # Twelve lessons to choose from
 
-**Draft for parent review · 20 December 2026**
+**Approved for publication · 20 December 2026**
 
 If introductions are easy, open **9 · Whose pet?** and let the learner choose **Start** or **Challenge**. If the question *Does Mia have a dog?* is already comfortable, try the clues in lessons 10–12. The numbers describe a teaching order. They do not measure ability.
 

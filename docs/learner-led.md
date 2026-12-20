@@ -1,6 +1,6 @@
 # A lesson the learner can start alone
 
-**Local proposal and working draft · 20 December 2026**
+**Approved lesson design · 20 December 2026**
 The child chooses a topic, tries it and can move on. The parent can read one line about the result whenever useful. The app does not require the parent to schedule practice.
 
 ## Why change the pilot?
@@ -25,7 +25,7 @@ Short, illustrated instructions fit the [Council of Europe's A1 descriptors](htt
 
 ## Pacing
 
-The previous eight-question lesson reportedly took four to five minutes. The draft aims for about ten minutes. The estimate allows two minutes to hear words and use them in examples, two for the dialogue and grammar examples, five for questions and corrections, and one for the final spoken task. There is no countdown or minimum wait. The learner can skip familiar word cards.
+The previous eight-question lesson reportedly took four to five minutes. The expanded lessons aim for about ten minutes. The estimate allows two minutes to hear words and use them in examples, two for the dialogue and grammar examples, five for questions and corrections, and one for the final spoken task. There is no countdown or minimum wait. The learner can skip familiar word cards.
 
 - **Start lesson** opens the selected topic. Each of **Words**, **Useful phrases** and **Grammar** introduces a pattern, then asks two questions about it. In lesson 9 the learner hears *Mia has a cat*, sees where *has* changes in *Does Mia have a cat?*, then asks about Jo’s dog.
 - **Quick review** adds at most two earlier questions after the six guided tasks. One can sample a prerequisite from the preceding lesson when jumping ahead. The other requires earlier work due for review. Mistakes and assisted answers get priority. Eight mixed tasks follow, for 14–16 scored items in all.
