@@ -1,5 +1,7 @@
 # Course roadmap
 
+> September pilot reference. For this branch, see [the learner-led design](learner-led.md) and [12 lesson plans](lessons.md).
+
 26 book milestones, approximately 27 calendar weeks with the extra pilot consolidation. Dates and pace are provisional. Units 1–3 are prepared; later topics are an outline to inspect and author shortly before use. This is not a validated promise to finish Pre-A1 in 27 weeks.
 
 | Provisional week | Book unit / pages | Outcome to prepare | Status |
