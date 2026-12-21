@@ -1,6 +1,8 @@
 # English Club
 
-[English Club](https://tjetka.github.io/private_english_tutor/) is a learner-led English course for a Polish-speaking beginner. The parent approved release 2.1.0 on 20 December 2026. All 12 lessons and 168 activities are included. Open **Logbook** to check completed lessons or **Share** to preview a result. Use [Dziennik dla rodzica](docs/parent-log.md#check-completed-lessons-on-your-phone) to set up a private, read-only bookmark on a second device.
+[English Club](https://tjetka.github.io/private_english_tutor/) is a learner-led English course for a Polish-speaking beginner. The parent approved release 2.2.0 on 21 December 2026. All 12 lessons and 168 activities are included. Open **Logbook** to check completed lessons or **Share** to preview a result. Use [Dziennik dla rodzica](docs/parent-log.md#check-completed-lessons-on-your-phone) to set up a private, read-only bookmark on a second device.
+
+From lesson 2 onward, each full lesson opens with three to five random words from earlier lessons. All 12 lessons finish with a board for matching English words to their Polish meanings.
 
 ## Run it locally
 
@@ -12,9 +14,9 @@ node scripts/serve.mjs
 
 Open [the local app](http://127.0.0.1:8180/). The server binds to this computer only. It also runs an in-memory preview of the parent log. Pass a different port if needed, for example `node scripts/serve.mjs 8181`. A different port has its own browser storage. Stop the server with Ctrl+C.
 
-1. Choose **9–12 → Whose pet?** and **Start lesson**. Enter a nickname on first use. All lessons are available from the start.
-2. Pick a word and tap its example sentence to hear it. Take a part in the dialogue, hide the Polish and compare *Mia has a cat* with *Does Mia have a cat?*. Each of the three teaching sections has two questions. Eight mixed tasks, up to two recap questions and a spoken prompt bring a lesson to roughly ten minutes. **Quick challenge** skips to three questions.
-3. Try a mistake, **Hint**, then **Save & exit**. Reload and select **Continue**. The round remembers help and earlier answers. Choose **Finish lesson** after the spoken task.
+1. Choose **5–8 → Family photo → Start lesson**. Enter a nickname on first use. Lesson 6 opens with one random word from each of lessons 1–5. Pick the Polish meaning. Try **Hint** or make a mistake to see the word used in a sentence. Lesson 1 goes straight to its word cards.
+2. Listen to the examples, try the dialogue and compare the highlighted grammar patterns. Each section has two questions, followed by eight mixed questions. **Quick challenge** still uses only the last three.
+3. After the spoken prompt, open **Word match**. Drag an English word onto its Polish translation or select the two buttons in either order. The keyboard works with Tab and Enter or Space. Try **Save & exit** halfway through, reload and select **Continue**. Match every pair to enable **Finish lesson**. The logbook score covers the 14 core questions. Both vocabulary activities are ungraded.
 4. Open **Logbook → Dziennik dla rodzica → Utwórz prywatny link → Otwórz w nowej karcie**. The [parent bookmark](docs/parent-log.md) shows full lessons, dates, time and results. The local link works on this computer until you stop the server. **Share** still lets you send one result manually.
 
 Read the [design decisions and privacy trade-offs](docs/learner-led.md) and [12 lesson plans](docs/lessons.md). No weekly exports, parent notes or unlock approvals are needed to play.

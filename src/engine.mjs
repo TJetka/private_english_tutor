@@ -1,5 +1,5 @@
 // Pure course and progress logic. Shared by the browser, validator and Worker tests.
-export const APP_VERSION = "2.1.0";
+export const APP_VERSION = "2.2.0";
 export const COURSE_ID = "dk-junior-pilot";
 export const INTERVALS = [1, 1, 3, 7, 14];
 export const dayNumber = (day) =>
@@ -256,6 +256,12 @@ export function validateCourse(course) {
     )
       throw new Error(`Invalid lesson: ${unit.id}`);
     if (
+      lesson.words.length < 3 ||
+      ["en", "pl"].some(
+        (lang) =>
+          new Set(lesson.words.map((w) => normalize(w[lang]))).size !==
+          lesson.words.length,
+      ) ||
       lesson.patterns.length < 2 ||
       !lesson.patterns.every(
         (line) => text(line.focus) && line.en.includes(line.focus),
@@ -352,44 +358,127 @@ export const activities = (unit) => unit.items.filter((i) => i.kind);
 export const weekFor = (course, unitId) =>
   course.weeks.find((w) => !w.reviewOnly && w.units.includes(unitId)).id;
 
-// The selected lesson always comes first. Only two positions can go to
-// earlier tasks, even when the learner returns after a long break.
+// Sample lessons without replacement before going back for a second word.
+// Use the displayed lesson order because the book skips u08 for review.
+export function recapSize(previousCount) {
+  return previousCount ? Math.max(3, Math.min(5, previousCount)) : 0;
+}
+
+function recapQuestions(earlier, random) {
+  const size = recapSize(earlier.length);
+  const pools = earlier.map(({ id, lesson }) => {
+    const indices = lesson.words.map((_, i) => i);
+    return { id, indices, remaining: shuffled(indices, random) };
+  });
+  const result = [];
+  while (result.length < size) {
+    for (const pool of shuffled(pools, random)) {
+      const answer = pool.remaining.pop();
+      const others = pool.indices.filter((i) => i !== answer);
+      result.push({
+        unitId: pool.id,
+        answer,
+        options: shuffled(
+          [answer, ...shuffled(others, random).slice(0, 2)],
+          random,
+        ),
+      });
+      if (result.length === size) break;
+    }
+  }
+  return result;
+}
+
+// Sattolo's shuffle starts every translation opposite a different word.
+function matchingOrder(size, random) {
+  const order = Array.from({ length: size }, (_, i) => i);
+  for (let i = size - 1; i > 0; i--) {
+    const j = Math.floor(random() * i);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+// Vocabulary is a guided warm-up and finish. Only the core questions count
+// towards the logbook score, regardless of lesson number or prior history.
 export function buildSession(
   course,
-  events,
   unitId,
-  { today = localDay(), challenge = false, random = Math.random } = {},
+  { challenge = false, random = Math.random } = {},
 ) {
   const index = course.units.findIndex((u) => u.id === unitId);
   if (index < 0) throw new Error("Unknown lesson");
-  const current = activities(course.units[index]);
-  if (challenge) return current.slice(-3);
-  if (!index) return current;
-  const { items } = progress(events, today);
-  const review = [];
-  const previous = course.units.slice(0, index).flatMap(activities);
-  const due = previous.filter((i) => items[i.id]?.due <= dayNumber(today));
-  const ranked = shuffled(due, random).sort(
-    (a, b) =>
-      Number(items[b.id].needsHelp) - Number(items[a.id].needsHelp) ||
-      items[a.id].box - items[b.id].box ||
-      items[a.id].due - items[b.id].due,
-  );
-  // One short prerequisite even for a direct jump. A second slot is only
-  // used when the learner has an earlier attempt due for review.
-  const prior = activities(course.units[index - 1]);
-  const recent =
-    ranked.find((item) => prior.includes(item)) ??
-    shuffled(
-      prior.filter((i) => !items[i.id] && i.kind === "gap"),
-      random,
-    )[0];
-  if (recent) review.push(recent);
-  const older = ranked.find((item) => item !== recent);
-  if (older) review.push(older);
-  // Finish all three teaching sections before the short recap.
-  const mixed = current.findIndex((i) => !i.stage);
-  return [...current.slice(0, mixed), ...review, ...current.slice(mixed)];
+  const unit = course.units[index],
+    list = activities(unit);
+  if (challenge) return { list: list.slice(-3) };
+  return {
+    list,
+    practice: {
+      recap: recapQuestions(course.units.slice(0, index), random),
+      cursor: 0,
+      solved: false,
+      hint: false,
+      order: matchingOrder(unit.lesson.words.length, random),
+      matched: [],
+      matching: false,
+    },
+  };
+}
+
+// Store indices only. Resolve all text from the checked, versioned course.
+export function validPractice(course, unit, p) {
+  const prior = course.units.slice(0, course.units.indexOf(unit));
+  const size = unit.lesson.words.length;
+  const within = (i, n) => Number.isInteger(i) && i >= 0 && i < n;
+  const indices = (a, n) =>
+    Array.isArray(a) &&
+    a.every((i) => within(i, n)) &&
+    new Set(a).size === a.length;
+  if (
+    !p ||
+    !Array.isArray(p.recap) ||
+    p.recap.length !== recapSize(prior.length) ||
+    !within(p.cursor, p.recap.length + 1) ||
+    typeof p.solved !== "boolean" ||
+    typeof p.hint !== "boolean" ||
+    typeof p.matching !== "boolean" ||
+    !indices(p.order, size) ||
+    p.order.length !== size ||
+    !indices(p.matched, size) ||
+    !p.matched.every((i) => p.order[i] === i) ||
+    (!p.matching && p.matched.length) ||
+    (p.matching && p.cursor !== p.recap.length)
+  )
+    return false;
+  const seen = new Set();
+  return p.recap.every((q) => {
+    const source = prior.find((u) => u.id === q?.unitId);
+    if (
+      !source ||
+      !indices(q.options, source.lesson.words.length) ||
+      q.options.length !== 3 ||
+      !q.options.includes(q.answer)
+    )
+      return false;
+    const id = q.unitId + "-" + q.answer;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
+// Move a correct translation into its English row. Already solved rows stay put.
+export function matchPair(practice, english, polish) {
+  if (
+    english !== polish ||
+    !practice.order.includes(english) ||
+    practice.matched.includes(english)
+  )
+    return practice;
+  const order = practice.order.slice();
+  const from = order.indexOf(polish);
+  [order[english], order[from]] = [order[from], order[english]];
+  return { ...practice, order, matched: [...practice.matched, english] };
 }
 
 // A first mistake opens one assisted retry. Recompute from saved attempts
