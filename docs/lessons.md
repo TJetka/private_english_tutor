@@ -1,6 +1,6 @@
 # Twelve lessons to choose from
 
-**Approved lesson content with recap and matching changes awaiting review · 20 December 2026**
+**Recap and matching approved for publication · 21 December 2026**
 
 If introductions are easy, open **9 · Whose pet?** and let the learner choose **Start** or **Challenge**. If the question *Does Mia have a dog?* is already comfortable, try the clues in lessons 10–12. The numbers describe a teaching order. They do not measure ability.
 

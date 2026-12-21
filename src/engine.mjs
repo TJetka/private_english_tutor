@@ -1,5 +1,5 @@
 // Pure course and progress logic. Shared by the browser, validator and Worker tests.
-export const APP_VERSION = "2.2.0-review.1";
+export const APP_VERSION = "2.2.0";
 export const COURSE_ID = "dk-junior-pilot";
 export const INTERVALS = [1, 1, 3, 7, 14];
 export const dayNumber = (day) =>

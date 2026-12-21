@@ -1,6 +1,6 @@
 # A lesson the learner can start alone
 
-**Recap and matching draft for parent review · 20 December 2026**
+**Recap and matching approved for publication · 21 December 2026**
 The child chooses a topic, tries it and can move on. The parent can read one line about the result whenever useful. The app does not require the parent to schedule practice.
 
 ## Why change the pilot?
@@ -51,7 +51,7 @@ The message excludes the private link, learner key, typed responses and notes. S
 
 ### Check the log from another device
 
-The optional [parent bookmark](parent-log.md) shows only the latest full result per lesson, newest first. It has separate read and write credentials. The review server simulates both devices locally. Live use requires enabling the updated Worker and pairing once. Keep the bookmark private. The older pilot profile link grants full write access and should stay on the learner’s device.
+The optional [parent bookmark](parent-log.md) shows only the latest full result per lesson, newest first. It has separate read and write credentials. The review server simulates both devices locally. Pair once on the learner’s device to use the live bookmark. Keep the bookmark private. The older pilot profile link grants full write access and should stay on the learner’s device.
 
 ## Review checks
 
